@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from benchmarks._installed import installed
 from remote_store.backends._local import LocalBackend
 
 if TYPE_CHECKING:
@@ -281,19 +282,11 @@ CLOUD_SFTP_KEY_FILE = os.environ.get("BENCH_SFTP_KEY_FILE", "")
 
 
 def _minio_available() -> bool:
-    try:
-        import s3fs  # noqa: F401
-    except ImportError:
-        return False
-    return _port_open(MINIO_HOST, MINIO_PORT)
+    return installed("s3fs") and _port_open(MINIO_HOST, MINIO_PORT)
 
 
 def _azurite_available() -> bool:
-    try:
-        import azure.storage.filedatalake  # noqa: F401
-    except ImportError:
-        return False
-    return _port_open(AZURITE_HOST, AZURITE_PORT)
+    return installed("azure.storage.filedatalake") and _port_open(AZURITE_HOST, AZURITE_PORT)
 
 
 def _toxiproxy_available() -> bool:
@@ -301,39 +294,21 @@ def _toxiproxy_available() -> bool:
 
 
 def _sftp_docker_available() -> bool:
-    try:
-        import paramiko  # noqa: F401
-    except ImportError:
-        return False
-    return _port_open(SFTP_HOST, SFTP_PORT)
+    return installed("paramiko") and _port_open(SFTP_HOST, SFTP_PORT)
 
 
 def _s3_pyarrow_available() -> bool:
-    try:
-        import pyarrow  # noqa: F401
-        import s3fs  # noqa: F401
-    except ImportError:
-        return False
-    return _port_open(MINIO_HOST, MINIO_PORT)
+    return installed("pyarrow", "s3fs") and _port_open(MINIO_HOST, MINIO_PORT)
 
 
 def _boto3_available() -> bool:
-    """boto3 importable and MinIO reachable (Docker mode for the s3-boto3 lane)."""
-    try:
-        import boto3  # noqa: F401
-    except ImportError:
-        return False
-    return _port_open(MINIO_HOST, MINIO_PORT)
+    """boto3 installed and MinIO reachable (Docker mode for the s3-boto3 lane)."""
+    return installed("boto3") and _port_open(MINIO_HOST, MINIO_PORT)
 
 
 def _moto_available() -> bool:
-    """boto3 + moto server importable (moto mode, no Docker needed)."""
-    try:
-        import boto3  # noqa: F401
-        from moto.moto_server.threaded_moto_server import ThreadedMotoServer  # noqa: F401
-    except ImportError:
-        return False
-    return True
+    """boto3 + moto server installed (moto mode, no Docker needed)."""
+    return installed("boto3", "moto.moto_server.threaded_moto_server")
 
 
 # ---------------------------------------------------------------------------
@@ -794,22 +769,6 @@ def bench_backend(request: pytest.FixtureRequest, moto_url: str | None) -> Itera
 # ---------------------------------------------------------------------------
 
 
-def _adlfs_available() -> bool:
-    try:
-        import adlfs  # noqa: F401
-    except ImportError:
-        return False
-    return True
-
-
-def _sshfs_available() -> bool:
-    try:
-        import sshfs  # noqa: F401
-    except ImportError:
-        return False
-    return True
-
-
 def _build_target_params() -> list[Any]:
     """Build parametrized (backend_type, target_kind) entries for bench_target.
 
@@ -844,7 +803,7 @@ def _build_target_params() -> list[Any]:
     params.append(pytest.param(("sftp", "paramiko_raw"), id="sftp-paramiko_raw", marks=_sftp_skip))
     sshfs_skip = [
         _sftp_skip,
-        pytest.mark.skipif(not _sshfs_available(), reason="sshfs not installed"),
+        pytest.mark.skipif(not installed("sshfs"), reason="sshfs not installed"),
     ]
     params.append(pytest.param(("sftp", "sshfs"), id="sftp-sshfs", marks=sshfs_skip))
 
@@ -853,7 +812,7 @@ def _build_target_params() -> list[Any]:
     params.append(pytest.param(("azure", "azure_blob_raw"), id="azure-azure_blob_raw", marks=_azure_skip))
     adlfs_skip = [
         _azure_skip,
-        pytest.mark.skipif(not _adlfs_available(), reason="adlfs not installed"),
+        pytest.mark.skipif(not installed("adlfs"), reason="adlfs not installed"),
     ]
     params.append(pytest.param(("azure", "adlfs"), id="azure-adlfs", marks=adlfs_skip))
 

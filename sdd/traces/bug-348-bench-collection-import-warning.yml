@@ -1,0 +1,104 @@
+id: BUG-348
+title: "cryptography 51 warns when asyncssh touches DSA, and the benchmark conftest imports sshfs at collection, so the whole suite fails to load"
+trigger: >-
+  Scheduled Benchmark run 49390353529 (job 152012570580) on master 93a3d39c
+  failed at "Run benchmark suite" with exit 4, ImportError while loading
+  benchmarks/conftest.py. The same commit was green on 2026-12-07 (run
+  47853285511).
+source_items:
+  - BUG-348
+audience:
+  - infra.test
+orient:
+  - items: [BUG-289]
+    verdict: constrains
+    evidence: >-
+      BUG-289 keeps filterwarnings = error ("the strictness is kept"), so the
+      fix adds no global pyproject ignore: it stops collection importing
+      optional libraries and silences asyncssh's DSA message only at the sshfs
+      import site.
+decisions:
+  - sdd/decisions/609a8f7d-2486-575b-9c92-95939e81fd1e.jsonl
+expected_ripples:
+  - sdd/BACKLOG-DONE.md
+  - sdd/backlogid.json
+discovery_followups: []
+surprising_ripples:
+  # The regression test collects benchmarks/, whose conftest implements a
+  # pytest-benchmark hook; tooling-tests installed [dev,mutate] only, so the
+  # test would have skipped silently there.
+  - .github/workflows/ci.yml
+  # benchmarks/ matched neither CODE_PAT nor HOOKS_PAT, so a benchmarks-only
+  # diff ran none of tests/scripts/test_bench_*.py (true before this item too).
+  - sdd/CLAUDE-REFERENCE.md
+co_shipped_items: []
+phases:
+  - id: diagnose
+    name: Diagnose
+    steps:
+      - file: "GitHub Actions: job log 152012570580 (benchmark, run 49390353529)"
+        section: "Run benchmark suite"
+        read_type: verify
+        extract: "conftest.py:847 _sshfs_available -> import sshfs -> asyncssh/crypto/misc.py:32 dsa.DSAPrivateKey -> CryptographyDeprecationWarning, fatal under filterwarnings = error; exit 4, no bench.json"
+        outcome: ok
+      - file: "GitHub Actions: job log 146747360227 (benchmark, run 47853285511)"
+        section: "uv pip install"
+        read_type: verify
+        extract: "Same commit green; only diff in the resolved set that matters: cryptography 50.0.2 -> 51.0.1 (asyncssh 2.24.2, sshfs 2026.11.1, paramiko 5.1.0 unchanged)"
+        outcome: ok
+      - file: "PyPI JSON: asyncssh"
+        section: "releases"
+        read_type: reference
+        extract: "2.24.2 is the latest release, so no upstream fix to bump to"
+        outcome: ok
+      - file: "Scratch venv: python -W error -c 'import asyncssh'"
+        section: "cryptography 51.0.1 vs 50.0.2; paramiko 5.1.0 on 51.0.1"
+        read_type: verify
+        extract: "Fails on 51.0.1, passes on 50.0.2. paramiko imports and builds a client cleanly on 51.0.1, so the library's SFTP backend is not affected"
+        outcome: ok
+      - file: sdd/backlog/bug-289-floor-warnings-fail-suite.md
+        section: "(item)"
+        read_type: reference
+        extract: "filterwarnings = error is kept; fix the cause, not the strictness"
+        outcome: ok
+  - id: implement
+    name: Implement
+    steps:
+      - file: tests/scripts/test_bench_probes.py
+        section: "run before the fix"
+        read_type: gate
+        extract: "7 failed: the collection test reproduces the CI traceback verbatim with a fake sshfs/asyncssh that warns at import; the other six fail on the missing helpers"
+        outcome: ok
+      - file: tests/scripts/test_bench_probes.py
+        section: "run after the fix"
+        read_type: gate
+        extract: "7 passed in the hatch env; in a [dev,mutate] venv the collection test failed on PluginValidationError (pytest_benchmark_update_json hook), hence importorskip plus [bench] in tooling-tests; with [dev,mutate,bench] tests/scripts/ 2998 passed, 5 skipped"
+        outcome: ok
+      - file: "Scratch venv: real SshfsTarget against an in-process asyncssh SFTP server, warnings.simplefilter('error')"
+        section: "cryptography 51.0.1, asyncssh 2.24.2, sshfs 2026.11.1"
+        read_type: verify
+        extract: "write, read, exists, ls, delete all clean: asyncssh touches DSA only at import (misc.py:32/36, dsa.py:34-36), all under asyncssh.*, all covered by the scoped filter"
+        outcome: ok
+      - file: "Scratch venv: pytest benchmarks/ -m 'not standard and not full' -k 'local and (test_write or test_read)'"
+        section: "quick tier, cryptography 51.0.1"
+        read_type: verify
+        extract: "27 passed; conftest loads with the real cryptography 51 stack"
+        outcome: ok
+  - id: ripple
+    name: Ripple check
+    steps:
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Ripple-check table / Bug fix"
+        read_type: verify
+        extract: "BACKLOG item, failing test before fix; CHANGELOG skipped: audience infra.test only (_schema.yml derived rule, BUG-345 precedent)"
+        outcome: ok
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Ripple-check table / Test whose subject is outside `src/` or `scripts/`"
+        read_type: verify
+        extract: "benchmarks/ in neither CODE_PAT nor HOOKS_PAT: added to HOOKS_PAT (tooling-tests is the only consumer) and to the PR validation gates' mechanical-gate list; scripts/fast_gate.py already routes benchmarks/ to tests/scripts/"
+        outcome: ok
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Ripple-check table / New test file"
+        read_type: verify
+        extract: "Not os_sensitive: no path-separator or filesystem-semantics subject"
+        outcome: ok

@@ -477,6 +477,14 @@ ships them.
 
 ## Unreleased
 
+- [x] **BUG-348 — cryptography 51 warns when asyncssh touches DSA, and the benchmark conftest imports sshfs at collection, so the whole suite fails to load**
+  spec: — · effort: S · audience: infra.test
+  Scheduled benchmark run 49390353529 on 93a3d39c (green on 2026-12-07) failed at conftest load, exit 4: cryptography
+  went 50.0.2 → 51.0.1, and `filterwarnings = error` made asyncssh 2.24.2's import-time DSA access fatal. Probes in
+  `benchmarks/conftest.py` now check presence with `find_spec` (`benchmarks/_installed.py`), and `SshfsTarget`
+  silences only asyncssh's DSA message at its own import. `tooling-tests` installs `[bench]`; `HOOKS_PAT` gains
+  `benchmarks/`. Trace: [bug-348](traces/bug-348-bench-collection-import-warning.yml).
+
 - [x] **BK-512 — Spec work still files 0.33 defects, though 0.33's code and specs are frozen**
   spec: — · effort: S · audience: contributor.process, library.maintainer
   RFC-0031 (accepted) amends RFC-0024 and RFC-0025: only an issue a user of a released 0.33 version reports becomes a
