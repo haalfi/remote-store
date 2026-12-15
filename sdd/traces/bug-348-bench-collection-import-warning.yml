@@ -116,6 +116,11 @@ phases:
         read_type: gate
         extract: "A raising fake for each of the 8 probed module names, collected in docker and moto mode. Mutation: reverting each of the 8 probes to an import fails the test with 'collection imported' (8 of 8 killed; moto only in moto mode)"
         outcome: ok
+      - file: scripts/run_tests.py
+        section: "2-worker run of tests/scripts/"
+        read_type: verify
+        extract: "The nested collection failed under xdist only: an inherited PYTEST_XDIST_WORKER (alone, not PYTEST_XDIST_WORKER_COUNT) makes the child's pytest-benchmark raise PytestBenchmarkWarning, fatal under filterwarnings = error. CI's tooling-tests runs serially, so it passed there. The child env now drops PYTEST_XDIST_*; 8 passed on 2 workers"
+        outcome: ok
       - file: sdd/CLAUDE-REFERENCE.md
         section: "Ripple-check table / New test file"
         read_type: verify

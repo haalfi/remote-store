@@ -80,7 +80,10 @@ class TestCollectionImportsNoProbedModule:
             _write(tmp_path, rel, f"raise RuntimeError('collection imported {rel}')\n")
         _write(tmp_path, "moto/__init__.py", "")
         _write(tmp_path, "moto/moto_server/__init__.py", "")
-        env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(tmp_path), os.environ.get("PYTHONPATH", "")])}
+        # An inherited PYTEST_XDIST_WORKER makes pytest-benchmark in the child warn that
+        # xdist is active, which filterwarnings = error turns into a failed run.
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PYTEST_XDIST_")}
+        env["PYTHONPATH"] = os.pathsep.join([str(tmp_path), os.environ.get("PYTHONPATH", "")])
         cmd = [sys.executable, "-m", "pytest", "benchmarks/", "--collect-only", "-q", "-p", "no:cacheprovider"]
         proc = subprocess.run(
             [*cmd, "--infra", infra],

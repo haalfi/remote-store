@@ -8,7 +8,7 @@
     "sdd/CLAUDE-REFERENCE.md",
     "sdd/traces/_schema.yml"
   ],
-  "total": 316463,
+  "total": 316447,
   "files": {
     "CLAUDE.md": 17890,
     ".claude/output-styles/interview.md": 2534,
@@ -33,7 +33,7 @@
     ".claude/agents/sdd-expert.md": 1799,
     ".claude/agents/store-backend-expert.md": 2112,
     ".claude/agents/testing-expert.md": 1602,
-    "sdd/CLAUDE-REFERENCE.md": 64711,
+    "sdd/CLAUDE-REFERENCE.md": 64695,
     "sdd/traces/_schema.yml": 31990
   },
   "raises": [
@@ -286,8 +286,8 @@
     {
       "item": "BUG-348",
       "from": 316420,
-      "to": 316463,
-      "reason": "benchmarks/ joins the mechanical-gate list beside its HOOKS_PAT entry, per the ripple row for a test whose subject is outside src/ or scripts/ (CLAUDE-REFERENCE.md)"
+      "to": 316447,
+      "reason": "benchmarks/ joins the mechanical-gate list beside its HOOKS_PAT entry, per the ripple row for a test whose subject is outside src/ or scripts/; the CODE_PAT sentence after the list names its exceptions as the HOOKS_PAT members (CLAUDE-REFERENCE.md)"
     }
   ]
 }
