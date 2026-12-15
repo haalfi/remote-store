@@ -81,7 +81,9 @@ jobs:
           # ^\.claude/(skills|agents|output-styles)/ and ^CLAUDE\.md$ are here
           # for check_process_budget.py (BK-422): they are its subject and
           # matched neither classifier, so a skill-only diff ran no gate at all.
-          DOCS_PAT='^(docs-src|src)/|^mkdocs\.yml$|^README\.md$|^CHANGELOG\.md$|^sdd/|^packaging/|^scripts/(docs/|check_docs_framework\.py$)|^\.pre-commit-config\.yaml$|^\.github/workflows/ci\.yml$|^\.claude/(skills|agents|output-styles)/|^CLAUDE\.md$'
+          # ^benchmarks/results/ is here because docs-src/explanation/performance.md
+          # snippet-includes benchmarks/results/comparative.md (BUG-348 review).
+          DOCS_PAT='^(docs-src|src)/|^benchmarks/results/|^mkdocs\.yml$|^README\.md$|^CHANGELOG\.md$|^sdd/|^packaging/|^scripts/(docs/|check_docs_framework\.py$)|^\.pre-commit-config\.yaml$|^\.github/workflows/ci\.yml$|^\.claude/(skills|agents|output-styles)/|^CLAUDE\.md$'
           if echo "$FILES" | grep -qE "$CODE_PAT"; then echo "code=true" >> "$GITHUB_OUTPUT"
           else echo "code=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$FILES" | grep -qE "$DOCS_PAT"; then echo "docs=true" >> "$GITHUB_OUTPUT"
@@ -127,7 +129,14 @@ jobs:
           # runs the table check and seeded mutants on OP-01's record and sidecar;
           # its test_ci_runs_this_module_when_a_file_it_reads_changes pins every
           # record and sidecar.
-          HOOKS_PAT='^\.claude/hooks/|^\.githooks/|^\.claude/settings\.json$|^\.claude/skills/observe/SKILL\.md$|^sdd/observe/(inputs/)?[^/]+\.md$|^sdd/observe/(records/[^/]+\.md|tables/[^/]+\.toml)$|^sdd/specs/(profiles/)?05[1-9]-|^sdd/formal/(alloy|lean|tex)/|^\.claude/agents/reviewer\.md$|^\.claude/skills/rvw-pr/SKILL\.md$|^sdd/rfcs/rfc-0015-(findings|rounds)\.py$|^sdd/research/token-usage/[^/]+\.py$|^\.github/workflows/ci\.yml$'
+          # benchmarks/ is here because tests/scripts/test_bench_*.py import
+          # benchmarks/ modules and test_bench_probes.py collects benchmarks/
+          # (BUG-348). Of this file's pytest runs, only tooling-tests selects
+          # those tests: the shard and sftp runs pass --ignore=tests/scripts, the
+          # others name paths outside tests/scripts/, and test-cross-platform
+          # selects os_sensitive, which no test_bench_*.py carries. The docs
+          # build also reads benchmarks/results/, which DOCS_PAT matches.
+          HOOKS_PAT='^\.claude/hooks/|^benchmarks/|^\.githooks/|^\.claude/settings\.json$|^\.claude/skills/observe/SKILL\.md$|^sdd/observe/(inputs/)?[^/]+\.md$|^sdd/observe/(records/[^/]+\.md|tables/[^/]+\.toml)$|^sdd/specs/(profiles/)?05[1-9]-|^sdd/formal/(alloy|lean|tex)/|^\.claude/agents/reviewer\.md$|^\.claude/skills/rvw-pr/SKILL\.md$|^sdd/rfcs/rfc-0015-(findings|rounds)\.py$|^sdd/research/token-usage/[^/]+\.py$|^\.github/workflows/ci\.yml$'
           if echo "$FILES" | grep -qE "$HOOKS_PAT"; then echo "hooks=true" >> "$GITHUB_OUTPUT"
           else echo "hooks=false" >> "$GITHUB_OUTPUT"; fi
       - name: Resolve Python versions
@@ -536,7 +545,10 @@ jobs:
       # (BUG-215). TestPrescanStartsUnderProjectFilterwarnings needs it too: it
       # imports the plugin before pytest, as the coverage pre-scan does
       # (BUG-336). Without the plugin they silently skip.
-      - run: uv pip install -e ".[dev,mutate]"
+      # The [bench] extra carries pytest-benchmark: test_bench_probes.py collects
+      # benchmarks/, whose conftest implements a pytest-benchmark hook and
+      # cannot load without it (BUG-348). Without it that test silently skips.
+      - run: uv pip install -e ".[dev,mutate,bench]"
       - run: pytest tests/scripts/ -q
 
   # BK-172 / BUG-232: verify that S3-PyArrow tests run (not skip) against MinIO

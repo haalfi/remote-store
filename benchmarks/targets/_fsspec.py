@@ -10,6 +10,23 @@ from benchmarks.targets._protocol import BenchTarget
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+    from types import ModuleType
+
+
+def import_sshfs() -> ModuleType:
+    """Import sshfs, silencing only asyncssh's DSA deprecation (BUG-348).
+
+    cryptography 51 deprecates DSA and warns on attribute access; asyncssh
+    (2.24.2, the latest at the time) reads ``dsa.DSAPrivateKey`` at import, so
+    the suite's ``filterwarnings = error`` turns importing sshfs into an error.
+    Scoped to that message raised from ``asyncssh.*``: any other import-time
+    warning still fails. Drop once an asyncssh release stops touching DSA at
+    import.
+    """
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message=r"DSA is deprecated", module=r"asyncssh\.")
+        import sshfs
+    return sshfs
 
 
 @contextlib.contextmanager
@@ -146,7 +163,7 @@ class SshfsTarget(BenchTarget):
     """sshfs (SFTP via fsspec) target."""
 
     def __init__(self, host: str, port: int, username: str, password: str, base_path: str) -> None:
-        import sshfs as sshfs_mod
+        sshfs_mod = import_sshfs()
 
         self._base_path = base_path
         self._fs = sshfs_mod.SSHFileSystem(host=host, port=port, username=username, password=password)

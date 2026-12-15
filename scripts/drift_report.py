@@ -382,9 +382,9 @@ def _load_reports(dir_: Path) -> Reports:
                 raise TypeError(f"expected a JSON object, got {type(data).__name__}")
             extra = data["extra"]
             lane = data.get("lane", "newest")
-            for field, value in (("extra", extra), ("lane", lane)):
+            for key, value in (("extra", extra), ("lane", lane)):
                 if not isinstance(value, str):
-                    raise TypeError(f"{field!r} must be a string, got {type(value).__name__}")
+                    raise TypeError(f"{key!r} must be a string, got {type(value).__name__}")
         except (json.JSONDecodeError, KeyError, OSError, TypeError) as exc:
             print(f"::warning::unreadable drift report {path}: {exc}", file=sys.stderr)
             unreadable.append(path.name)

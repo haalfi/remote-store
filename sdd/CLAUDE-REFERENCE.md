@@ -538,12 +538,13 @@ trace step (`/pr` verifies a trace exists, `/fix-pr` updates it).
       tool lists `tests/scripts/test_reviewer_tools.py` holds equal
       (`.claude/agents/reviewer.md`, `.claude/skills/rvw-pr/SKILL.md`, also in
       `HOOKS_PAT`), the files `test_observe_*.py` read (their `HOOKS_PAT`
-      members), `pyproject.toml`, or `.python-version`** → run `hatch run fast`, the
+      members), `benchmarks/` (also in `HOOKS_PAT`), `pyproject.toml`, or
+      `.python-version`** → run `hatch run fast`, the
       members of `all` the change can affect (`scripts/fast_gate.py`). The
       `sdd/` scripts ride with `.claude/hooks/` below: they are pinned by
       `tests/scripts/` and gated in CI by the same `hooks` output. Other
-      `sdd/` scripts have no test and are not listed. All but
-      `.claude/hooks/` and the `sdd/` scripts are the test-bearing and
+      `sdd/` scripts have no test and are not listed. All but the
+      `HOOKS_PAT` members are the test-bearing and
       interpreter-defining members of CI's `CODE_PAT`;
       `scripts/` is among them because its guards live under `tests/scripts/`, which
       only the suite runs (a `scripts/`-only diff must still run it).
