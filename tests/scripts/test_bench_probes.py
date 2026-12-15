@@ -4,8 +4,8 @@ cryptography 51 warns when asyncssh (sshfs's transport) touches DSA at import.
 The benchmark conftest imported sshfs at collection to build skip marks, so
 under ``filterwarnings = error`` one optional library's import-time warning
 failed the whole suite. These tests pin the two halves of the fix: collection
-probes for presence without importing, and the sshfs target suppresses only
-asyncssh's DSA warning at its own import site.
+imports none of the modules its probes name, and the sshfs target suppresses
+only asyncssh's DSA warning at its own import site.
 """
 
 from __future__ import annotations
@@ -52,15 +52,38 @@ def fake_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]
     sys.modules.update(saved)
 
 
-class TestCollectionSurvivesImportWarning:
-    def test_collection_does_not_import_optional_libraries(self, fake_root: Path) -> None:
-        """Reproduces the CI failure: an sshfs that warns at import must not fail collection."""
+# Every module name `benchmarks/conftest.py` passes to `installed()`, as the file a
+# fake that raises at import occupies. `azure` and `azure.storage` are namespace
+# packages, so the fake joins them as a portion and shadows only the leaf.
+# `installed()` imports a dotted name's parents, so moto's fake parents are empty
+# and only its leaf raises.
+_PROBED = (
+    "s3fs/__init__.py",
+    "azure/storage/filedatalake/__init__.py",
+    "paramiko/__init__.py",
+    "pyarrow/__init__.py",
+    "boto3/__init__.py",
+    "moto/moto_server/threaded_moto_server.py",
+    "sshfs/__init__.py",
+    "adlfs/__init__.py",
+)
+
+
+class TestCollectionImportsNoProbedModule:
+    # docker mode calls every probe but `_moto_available`, which only moto mode calls.
+    @pytest.mark.parametrize("infra", ["docker", "moto"])
+    def test_collection_survives_a_raising_import_of_every_probed_module(self, tmp_path: Path, infra: str) -> None:
+        """Generalises the CI failure: no probed module may be imported while collecting."""
         # The conftest implements a pytest-benchmark hook, so it cannot load without the plugin.
         pytest.importorskip("pytest_benchmark")
-        _fake_sshfs_over_asyncssh(fake_root)
-        env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(fake_root), os.environ.get("PYTHONPATH", "")])}
+        for rel in _PROBED:
+            _write(tmp_path, rel, f"raise RuntimeError('collection imported {rel}')\n")
+        _write(tmp_path, "moto/__init__.py", "")
+        _write(tmp_path, "moto/moto_server/__init__.py", "")
+        env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(tmp_path), os.environ.get("PYTHONPATH", "")])}
+        cmd = [sys.executable, "-m", "pytest", "benchmarks/", "--collect-only", "-q", "-p", "no:cacheprovider"]
         proc = subprocess.run(
-            [sys.executable, "-m", "pytest", "benchmarks/", "--collect-only", "-q", "-p", "no:cacheprovider"],
+            [*cmd, "--infra", infra],
             cwd=_REPO,
             env=env,
             capture_output=True,
@@ -69,9 +92,10 @@ class TestCollectionSurvivesImportWarning:
             check=False,
         )
         out = proc.stdout + proc.stderr
-        assert "ImportError while loading conftest" not in out, out
+        assert "collection imported" not in out, out
         assert proc.returncode == 0, out
         assert "sftp-sshfs" in out
+        assert "azure-adlfs" in out
 
 
 class TestInstalled:

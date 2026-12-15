@@ -483,7 +483,7 @@ ships them.
   went 50.0.2 → 51.0.1, and `filterwarnings = error` made asyncssh 2.24.2's import-time DSA access fatal. Probes in
   `benchmarks/conftest.py` now check presence with `find_spec` (`benchmarks/_installed.py`), and `SshfsTarget`
   silences only asyncssh's DSA message at its own import. `tooling-tests` installs `[bench]`; `HOOKS_PAT` gains
-  `benchmarks/`. Trace: [bug-348](traces/bug-348-bench-collection-import-warning.yml).
+  `benchmarks/`, `DOCS_PAT` `benchmarks/results/`. Trace: [bug-348](traces/bug-348-bench-collection-import-warning.yml).
 
 - [x] **BK-512 — Spec work still files 0.33 defects, though 0.33's code and specs are frozen**
   spec: — · effort: S · audience: contributor.process, library.maintainer

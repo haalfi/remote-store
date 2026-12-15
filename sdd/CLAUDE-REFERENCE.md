@@ -543,8 +543,8 @@ trace step (`/pr` verifies a trace exists, `/fix-pr` updates it).
       members of `all` the change can affect (`scripts/fast_gate.py`). The
       `sdd/` scripts ride with `.claude/hooks/` below: they are pinned by
       `tests/scripts/` and gated in CI by the same `hooks` output. Other
-      `sdd/` scripts have no test and are not listed. All but
-      `.claude/hooks/` and the `sdd/` scripts are the test-bearing and
+      `sdd/` scripts have no test and are not listed. All but the
+      `HOOKS_PAT` members are the test-bearing and
       interpreter-defining members of CI's `CODE_PAT`;
       `scripts/` is among them because its guards live under `tests/scripts/`, which
       only the suite runs (a `scripts/`-only diff must still run it).

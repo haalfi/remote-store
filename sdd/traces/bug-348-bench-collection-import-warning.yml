@@ -31,6 +31,7 @@ surprising_ripples:
   # benchmarks/ matched neither CODE_PAT nor HOOKS_PAT, so a benchmarks-only
   # diff ran none of tests/scripts/test_bench_*.py (true before this item too).
   - sdd/CLAUDE-REFERENCE.md
+  - ".github/workflows/ci.yml DOCS_PAT (PR #1218 review: docs-src/explanation/performance.md snippet-includes benchmarks/results/comparative.md, which no CI classifier routed to the docs build)"
 co_shipped_items: []
 phases:
   - id: diagnose
@@ -95,7 +96,25 @@ phases:
       - file: sdd/CLAUDE-REFERENCE.md
         section: "Ripple-check table / Test whose subject is outside `src/` or `scripts/`"
         read_type: verify
-        extract: "benchmarks/ in neither CODE_PAT nor HOOKS_PAT: added to HOOKS_PAT (tooling-tests is the only consumer) and to the PR validation gates' mechanical-gate list; scripts/fast_gate.py already routes benchmarks/ to tests/scripts/"
+        extract: "benchmarks/ in neither CODE_PAT nor HOOKS_PAT: added to HOOKS_PAT and to the PR validation gates' mechanical-gate list; scripts/fast_gate.py already routes benchmarks/ to tests/scripts/. My miss, caught in review: I called tooling-tests the only consumer without enumerating, but the docs build also reads benchmarks/results/"
+        outcome: ok
+  - id: review
+    name: Review fixes (PR #1218)
+    steps:
+      - file: .github/workflows/ci.yml
+        section: "every `pytest ` invocation; DOCS_PAT"
+        read_type: verify
+        extract: "10 pytest runs: 3 pass --ignore=tests/scripts, 5 name other paths, 1 selects os_sensitive (no test_bench_*.py carries it), tooling-tests is the 10th. The docs build reads benchmarks/results/comparative.md (performance.md:253, the only --8<-- benchmarks/ include); DOCS_PAT gains ^benchmarks/results/"
+        outcome: ok
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "PR validation gates / Mechanical gate"
+        read_type: verify
+        extract: "'All but .claude/hooks/ and the sdd/ scripts are ... CODE_PAT' was already false (.githooks/, tool lists, observe files) and this item added benchmarks/; now 'All but the HOOKS_PAT members'. A script matching one sample path per list entry against both regexes: 14 entries, each in exactly one pattern"
+        outcome: ok
+      - file: tests/scripts/test_bench_probes.py
+        section: "TestCollectionImportsNoProbedModule"
+        read_type: gate
+        extract: "A raising fake for each of the 8 probed module names, collected in docker and moto mode. Mutation: reverting each of the 8 probes to an import fails the test with 'collection imported' (8 of 8 killed; moto only in moto mode)"
         outcome: ok
       - file: sdd/CLAUDE-REFERENCE.md
         section: "Ripple-check table / New test file"
