@@ -5,7 +5,8 @@ Run from the repo root: ``hatch run python sdd/rfcs/rfc-0032/experience.py``
 (needs PyYAML). Prints one ``key: value`` line per figure the RFC cites as
 ``[experience: key]``.
 
-* ``traces``: files matching ``sdd/traces/[!_]*.yml``, their words and bytes.
+* ``traces``: tracked files matching ``sdd/traces/[!_]*.yml``, their words
+  and bytes. Every count reads the files ``git ls-files`` lists.
 * ``trace_steps``: steps across every phase; ``step_outcomes``: the ``outcome``
   value of each step, ``(none)`` where absent.
 * ``trace_field_fill``: traces whose ``orient``, ``decisions`` and ``review``
@@ -13,7 +14,7 @@ Run from the repo root: ``hatch run python sdd/rfcs/rfc-0032/experience.py``
 * ``trace_steps_reading_traces``: steps whose ``file`` is under
   ``sdd/traces/`` (the schema excluded); ``trace_steps_reading_decisions``
   likewise for ``sdd/decisions/``.
-* ``decision_logs``: ``sdd/decisions/*.jsonl`` files and bytes;
+* ``decision_logs``: tracked ``sdd/decisions/*.jsonl`` files and bytes;
   ``decision_events``: lines by ``event``.
 * ``answered_questions``: answers across ``answered`` events;
   ``free_text_answers``: answers that are not one of the question's offered
@@ -31,9 +32,9 @@ not move with each edit to its own records.
 
 from __future__ import annotations
 
-import glob
 import json
 import os
+import subprocess
 from collections import Counter
 from pathlib import Path
 
@@ -46,7 +47,10 @@ SELF = {
 
 
 def listed(pattern: str) -> list[str]:
-    return sorted(p for p in glob.glob(pattern) if p.replace(os.sep, "/") not in SELF)
+    """Tracked files only (``git ls-files``): an untracked log in the checkout is not counted."""
+    out = subprocess.run(["git", "ls-files", "-z", "--", pattern], capture_output=True, check=True).stdout
+    paths = (p for p in out.decode("utf-8").split("\0") if p)
+    return sorted(p for p in paths if p not in SELF and "/" not in p[len(os.path.dirname(pattern)) + 1 :])
 
 
 def traces() -> None:

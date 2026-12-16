@@ -2,20 +2,25 @@
 """Derivation for RFC-0032 § Motivation: the shape of the repo's agent-facing corpus.
 
 Run from the repo root: ``python sdd/rfcs/rfc-0032/corpus.py``. Prints one
-``key: value`` line per figure the RFC cites as ``[corpus: key]``.
+``key: value`` line per figure the RFC cites as ``[corpus: key]``. Every count
+reads the files ``git ls-files`` lists, so an untracked file in the checkout
+(a worktree under ``.claude/``, a build folder, a venv) never changes a figure.
 
-* ``volume``: Markdown and YAML files (``.md``, ``.yml``, ``.yaml``) outside
-  ``src/``, ``tests/`` and untracked tool folders, counted by whitespace-split
-  words. ``volume_by_area`` groups them by their first two path segments under
+* ``volume``: tracked Markdown and YAML files (``.md``, ``.yml``, ``.yaml``)
+  outside ``src/`` and ``tests/``, counted by whitespace-split words.
+  ``volume_by_area`` groups them by their first two path segments under
   ``sdd/``, ``.claude/`` and ``docs-src/``, by their first segment elsewhere.
-* ``claude_md_fanout``: distinct repo files ``CLAUDE.md`` links to (Markdown
+* ``claude_md_fanout``: distinct tracked files ``CLAUDE.md`` links to (Markdown
   link targets plus backticked ``sdd/`` or ``.claude/`` ``.md`` paths), and the
   words they hold.
 * ``adr_status``: the first word of the ``Status`` row of each ADR's status
   table. ``audits_without_status``: audits with no status field (a
   ``## Status`` heading, a ``**Status:**`` field or a ``Status:`` line).
   ``research_status_values``: distinct first words after a ``**Status:**``
-  field in research documents.
+  field, over the research documents D2 defines: each top-level
+  ``research-*.md``, and each subfolder's ``report.md`` or else ``README.md``.
+  ``research_documents`` prints the count of each kind and names the
+  subfolders with neither file, which are not counted.
 * ``amending_records``: RFCs and ADRs with a line containing "Amends" or
   "amends" that names another RFC or ADR; ``most_amended``: the records those
   lines name, by count of naming records. A heuristic over prose, stated as
@@ -29,10 +34,13 @@ Run from the repo root: ``python sdd/rfcs/rfc-0032/corpus.py``. Prints one
   whose ``reason`` contains the word "review" or "round".
 * ``done_register_trace_links``: Markdown links into ``traces/`` in
   ``sdd/BACKLOG-DONE.md``.
-* ``rg_in_scripts_and_ci``: ``.py``, ``.sh`` and YAML files under ``scripts/``
-  and ``.github/`` in which ``rg`` stands as a word between quotes, brackets,
-  backticks or whitespace, split by whether the line is a ``#`` comment: a
-  line outside a comment is a command that would read ``.ignore``.
+* ``rg_in_scripts_and_ci``: tracked ``.py``, ``.sh`` and YAML files under
+  ``scripts/`` and ``.github/`` in which ``rg`` stands as a word between
+  quotes, brackets, backticks or whitespace, split by whether the line is a
+  ``#`` comment: a line outside a comment is a command that would read
+  ``.ignore``.
+* ``schema_path_references``: tracked files outside ``sdd/traces/`` naming
+  ``traces/_schema.yml``, and the occurrences, which a Phase 0 move edits.
 
 This RFC's own files (``sdd/rfcs/rfc-0032*``) and the trace of the work that
 wrote it (``SELF_TRACE``) are left out of every count, so the figures describe
@@ -41,29 +49,31 @@ the corpus the RFC is about, not the RFC.
 
 from __future__ import annotations
 
-import glob
+import fnmatch
 import json
 import os
 import re
+import subprocess
 from collections import Counter
+from functools import cache
 from pathlib import Path
 
 SELF = "sdd/rfcs/rfc-0032"
 SELF_TRACE = "sdd/traces/bk-513-rules-and-experience-rfc.yml"
-
-SKIP_DIRS = {
-    ".git",
-    ".venv",
-    "node_modules",
-    "site",
-    "__pycache__",
-    "tmp",
-    ".mypy_cache",
-    ".ruff_cache",
-    ".pytest_cache",
-}
-SKIP_TOP = {"src", "tests"}
 EXTS = {".md", ".yml", ".yaml"}
+
+
+@cache
+def tracked_files() -> tuple[str, ...]:
+    out = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout
+    paths = (p for p in out.decode("utf-8").split("\0") if p)
+    return tuple(p for p in paths if not p.startswith(SELF) and p != SELF_TRACE and os.path.isfile(p))
+
+
+def tracked(pattern: str) -> list[str]:
+    """Tracked files matching a glob, where ``*`` does not cross a ``/``."""
+    rx = re.compile(fnmatch.translate(pattern).replace(".*", "[^/]*"))
+    return sorted(p for p in tracked_files() if rx.match(p))
 
 
 def read(path: str) -> str:
@@ -82,25 +92,16 @@ def area(rel: str) -> str:
 
 
 def volume() -> None:
-    files = 0
     total = 0
     by_area: Counter[str] = Counter()
     largest: list[tuple[int, str]] = []
-    for dirpath, dirnames, filenames in os.walk("."):
-        rel_dir = os.path.relpath(dirpath, ".").replace(os.sep, "/")
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not (rel_dir == "." and d in SKIP_TOP)]
-        for name in filenames:
-            if os.path.splitext(name)[1] not in EXTS:
-                continue
-            rel = os.path.normpath(os.path.join(rel_dir, name)).replace(os.sep, "/")
-            if rel.startswith(SELF) or rel == SELF_TRACE:
-                continue
-            n = words(rel)
-            files += 1
-            total += n
-            by_area[area(rel)] += n
-            largest.append((n, rel))
-    print(f"volume: {files} files, {total} words")
+    files = [p for p in tracked_files() if os.path.splitext(p)[1] in EXTS and p.split("/")[0] not in ("src", "tests")]
+    for rel in files:
+        n = words(rel)
+        total += n
+        by_area[area(rel)] += n
+        largest.append((n, rel))
+    print(f"volume: {len(files)} files, {total} words")
     print("volume_by_area: " + ", ".join(f"{k} {v}" for k, v in by_area.most_common(10)))
     print("largest_files: " + ", ".join(f"{p} {n}" for n, p in sorted(largest, reverse=True)[:5]))
 
@@ -109,22 +110,42 @@ def claude_md_fanout() -> None:
     text = read("CLAUDE.md")
     links = set(re.findall(r"\]\(([^)#\s]+)", text))
     links |= set(re.findall(r"`((?:sdd|\.claude)/[^` ]+\.md)`", text))
-    links = {link for link in links if not link.startswith("http") and os.path.isfile(link)}
+    links = {link for link in links if link in tracked_files()}
     print(f"claude_md_fanout: {len(links)} files, {sum(words(p) for p in links)} words")
+
+
+def research_documents() -> tuple[list[str], list[str]]:
+    """Research documents, and the subfolders with no entry file."""
+    docs = tracked("sdd/research/research-*.md")
+    folders = sorted({p.split("/")[2] for p in tracked_files() if p.startswith("sdd/research/") and p.count("/") >= 3})
+    no_entry = []
+    for folder in folders:
+        entries = [f"sdd/research/{folder}/{e}" for e in ("report.md", "README.md")]
+        found = [p for p in entries if p in tracked_files()]
+        if found:
+            docs.append(found[0])
+        else:
+            no_entry.append(folder)
+    return docs, no_entry
 
 
 def status() -> None:
     adr: Counter[str] = Counter()
-    for path in glob.glob("sdd/adrs/0*.md"):
+    for path in tracked("sdd/adrs/0*.md"):
         m = re.search(r"^\|\s*Status\s*\|\s*([A-Za-z]+)", read(path), re.M)
         adr[m.group(1).lower() if m else "(none)"] += 1
     print("adr_status: " + ", ".join(f"{k} {v}" for k, v in adr.most_common()))
-    audits = glob.glob("sdd/audits/audit-*.md")
+    audits = tracked("sdd/audits/audit-*.md")
     field = re.compile(r"(?im)^(?:## Status|\*\*Status:?\*\*|Status:)")
     missing = sum(1 for p in audits if not field.search(read(p)))
     print(f"audits_without_status: {missing} of {len(audits)}")
+    docs, no_entry = research_documents()
+    top = sum(1 for p in docs if p.count("/") == 2)
+    print(
+        f"research_documents: {len(docs)} ({top} top-level files, {len(docs) - top} folders); no entry file: {no_entry}"
+    )
     values = set()
-    for path in glob.glob("sdd/research/*.md"):
+    for path in docs:
         m = re.search(r"\*\*Status:\*\*\s*([A-Za-z-]+)", read(path)[:4000])
         if m:
             values.add(m.group(1).lower())
@@ -134,9 +155,7 @@ def status() -> None:
 def amendments() -> None:
     targets: Counter[str] = Counter()
     amending = 0
-    for path in glob.glob("sdd/rfcs/rfc-*.md") + glob.glob("sdd/adrs/0*.md"):
-        if path.replace(os.sep, "/").startswith(SELF):
-            continue
+    for path in tracked("sdd/rfcs/rfc-*.md") + tracked("sdd/adrs/0*.md"):
         text = read(path)
         lines = re.findall(r"[^\n]*\b[Aa]mends\b[^\n]*", text)
         named = set(re.findall(r"(?:RFC|ADR)-\d{4}", " ".join(lines)))
@@ -151,9 +170,7 @@ def amendments() -> None:
     notes: Counter[str] = Counter()
     note = re.compile(r"\*Amended by\b|^Amended by \[", re.M)
     for kind, pattern in (("ADRs", "sdd/adrs/0*.md"), ("RFCs", "sdd/rfcs/rfc-*.md")):
-        for path in glob.glob(pattern):
-            if path.replace(os.sep, "/").startswith(SELF):
-                continue
+        for path in tracked(pattern):
             n = len(note.findall(read(path)))
             if n:
                 notes[kind + " files"] += 1
@@ -174,16 +191,16 @@ def links_and_tools() -> None:
     print(f"done_register_trace_links: {len(trace_links)}")
     rg = re.compile(r"""(?:^|[\s"'\[(`])rg(?:[\s"',\])`]|$)""", re.M)
     runs, comments = set(), set()
-    for root in ("scripts", ".github"):
-        for dirpath, _dirnames, filenames in os.walk(root):
-            for name in filenames:
-                path = os.path.join(dirpath, name).replace(os.sep, "/")
-                if not name.endswith((".py", ".sh", ".yml", ".yaml")):
-                    continue
-                for line in read(path).splitlines():
-                    if rg.search(line):
-                        (comments if line.lstrip().startswith("#") else runs).add(path)
+    for path in tracked_files():
+        if path.split("/")[0] not in ("scripts", ".github") or not path.endswith((".py", ".sh", ".yml", ".yaml")):
+            continue
+        for line in read(path).splitlines():
+            if rg.search(line):
+                (comments if line.lstrip().startswith("#") else runs).add(path)
     print(f"rg_in_scripts_and_ci: {len(runs)} files outside comments; in comments only: {sorted(comments - runs)}")
+    refs = {p: read(p).count("traces/_schema.yml") for p in tracked_files() if not p.startswith("sdd/traces/")}
+    refs = {p: n for p, n in refs.items() if n}
+    print(f"schema_path_references: {len(refs)} files, {sum(refs.values())} occurrences")
 
 
 if __name__ == "__main__":

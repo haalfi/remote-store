@@ -194,9 +194,28 @@ phases:
           only sdd/traces/ and sdd/decisions/
         outcome: ok
       - file: sdd/CLAUDE-REFERENCE.md
-        section: "Detailed checklist, Authority direction amended"
+        section: "Pre-work index and Detailed checklist, Authority direction amended; comment above the Pre-work index"
         read_type: verify
-        extract: "Skips sdd/rfcs/ as records; D1 classes RFCs as rules, so Phase 0 amends this row"
+        extract: >-
+          Both presentations skip sdd/rfcs/ (records, not instructions; point-in-time), so Phase 0 amends
+          both; round 1 had me (and the reviewer) name only the Pre-work index row as "Detailed
+          checklist". Round 2: the header comment says a row rename requires updating trace section
+          strings, while the Detailed row calls traces never rewritten
+        outcome: unclear
+      - file: sdd/traces/_schema.yml
+        section: "audience"
+        read_type: verify
+        extract: >-
+          A rule (trace schema, owner of the CHANGELOG-required rule) inside the folder .ignore hides.
+          A scratch probe showed a negation re-includes it for broad searches but hides traces from a
+          folder search; decided (dialog) to move it out in Phase 0, 114 references in 49 files
+        outcome: ok
+      - file: CLAUDE.md
+        section: "Principles, 5"
+        read_type: verify
+        extract: >-
+          Backlog vs history ranks two accounts of what happened, not what binds; D1 now says so
+          rather than counting it among the statements it amends
         outcome: ok
       - file: sdd/audits/audit-023-kernel-migration-readiness.md
         section: "rg derivations (lines 624, 666, 746)"

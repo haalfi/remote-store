@@ -44,8 +44,8 @@ with the rules.
 ### M1. The routing documents mislead most
 
 **The files whose job is to send an agent to the right place carry the most
-negative trace tags.** Over 463 traces and 452 negative tags, `sdd/BACKLOG.md`
-has 35 over 443 citing steps and `sdd/CLAUDE-REFERENCE.md` 33 over 467, the
+negative trace tags.** Over 463 traces and 453 negative tags, `sdd/BACKLOG.md`
+has 35 over 443 citing steps and `sdd/CLAUDE-REFERENCE.md` 34 over 467, the
 two highest totals; `CONTRIBUTING.md` has 15 over 67, the highest rate among
 the four references with 15 tags or more [outcomes]. An index cell can outgrow
 its form: the Pre-work index promises one line per trigger, and its Supported
@@ -96,9 +96,11 @@ budget_raises]; 28 of the raises cite a review or a review round
 [corpus: budget_raises_citing_review]. Falls happen unrecorded: one raise ends
 at 301,224 and the next starts from 300,668 (`sdd/process-budget.json`, the
 BK-464 and BK-486 entries). Of 321 prose findings in the 13 longest review
-loops, 130 are of the kind a command, grep, count or link check finds, 171 were
-checked by listing the cases and 20 needed judgment; 34 of the 321 cite a rule
-[report § 5]. A check run before review would have found the 130 first.
+loops, 130 are checkable by a command, grep, count or link check, 171 by
+listing the cases and 20 only by judgment, and 34 cite a rule [report § 5].
+How many of the 130 existed before review is not measured: from round 4 on,
+49 to 78% of a loop's findings were caused by an earlier fix in it
+[report § Answer], and no check run before review finds those.
 
 ## Proposal
 
@@ -114,8 +116,8 @@ records what work met.** The class follows the path, so no file declares it.
 
 | Class | Paths | Read how | In `.ignore` |
 | --- | --- | --- | --- |
-| Rules | `sdd/specs/`, `sdd/adrs/`, `sdd/rfcs/`, `sdd/observe/`, `sdd/formal/`, `sdd/*.md` except `BACKLOG-DONE.md`, `sdd/backlog/`, `sdd/templates/`, `CLAUDE.md`, `CONTRIBUTING.md`, `FEATURES.md`, `CHANGELOG.md`, `.claude/` | Exact: by ID, by generated view (D3, D4), by default search | — |
-| Experience | `sdd/traces/`, `sdd/decisions/` | By lookup (D6), by explicit path, later by search (D7) | Yes |
+| Rules | `sdd/specs/`, `sdd/adrs/`, `sdd/rfcs/`, `sdd/observe/`, `sdd/formal/`, `sdd/*.md` except `BACKLOG-DONE.md`, `sdd/backlog/`, `sdd/templates/`, `CLAUDE.md`, `CONTRIBUTING.md`, `FEATURES.md`, `CHANGELOG.md`, `.claude/`, the trace schema | Exact: by ID, by generated view (D3, D4), by default search | — |
+| Experience | `sdd/traces/` once the schema has left it, `sdd/decisions/` | By lookup (D6), by explicit path, later by search (D7) | Yes |
 | Experience | `sdd/research/`, `sdd/audits/`, `sdd/BACKLOG-DONE.md`, `DEVELOPMENT_STORY.md` | By default search, by explicit path, later by search (D7) | — |
 
 Outside the map, and left alone here: code, tests, user documentation and
@@ -125,6 +127,19 @@ repository files (`src/`, `tests/`, `scripts/`, `docs-src/`, `examples/`,
 `[Unreleased]` section states the current change set
 ([`CLAUDE.md` principle 3](../../CLAUDE.md#principles)) and a ripple check
 searches it; its released sections are history it never edits.
+
+**The trace schema is a rule inside an experience path, so Phase 0 moves it
+out.** `sdd/traces/_schema.yml` binds every trace written today
+([`CLAUDE.md` § Trace authoring](../../CLAUDE.md#trace-authoring)) and owns
+the CHANGELOG-required rule (its `audience` description), yet sits in the
+folder `.ignore` hides. Re-including it by a negation was tested in a scratch
+folder: a broad Grep and `rg` then found the schema, but a search given the
+folder found only the schema and no trace, which breaks the explicit-path
+access this class promises. So Phase 0 moves the schema to a rules path,
+editing the 114 references in 49 tracked files that name it
+[corpus: schema_path_references]. References in records the process keeps as
+written, such as the result files under `sdd/research/`, keep the old path;
+that is the move's cost.
 
 **Class decides authority; `.ignore` decides only what a broad search skips.**
 An experience record never binds on its own. Where a rules file delegates to
@@ -141,13 +156,21 @@ could not gain `--no-ignore-dot`. So `.ignore` lists only `sdd/traces/` and
 them open them by path rather than by `rg` [corpus: rg_in_scripts_and_ci].
 
 A rules-class record still says whether it binds: an RFC in Draft or Rejected
-binds nothing, which D2's status records. Classing `sdd/rfcs/` as rules
-contradicts two statements, and Phase 0 amends both to the answer to Open
-Question 2: the *Authority direction amended* row of the Detailed checklist
-in `sdd/CLAUDE-REFERENCE.md`, which skips `sdd/rfcs/` as records, not
-instructions, and the RFC row of
+binds nothing, which D2's status records. A search of the rules-class files
+for "records, not instructions", "historical reference", "point-in-time",
+"never rewritten" and "history conflict" finds three statements classing
+`sdd/rfcs/` as records, and Phase 0 amends each to the answer to Open
+Question 2. They are the *Authority direction amended* trigger in both
+presentations of the ripple-check table in `sdd/CLAUDE-REFERENCE.md`, which
+must stay in parity: the Pre-work index row skips `sdd/rfcs/` as "records, not
+instructions", and the Detailed checklist row skips it as point-in-time. The
+third is the RFC row of
 [`000-process.md` § Document types](../000-process.md#document-types), which
-keeps an RFC "as historical reference". Probed in a scratch folder while
+keeps an RFC "as historical reference". The search also finds
+[`CLAUDE.md` principle 5](../../CLAUDE.md#principles), "Backlog vs history
+conflict: backlog is wrong", which does not conflict with D1: it ranks two
+accounts of what happened, where experience is the better witness, while D1
+asks what binds work started today. Probed in a scratch folder while
 writing this RFC: Claude Code's Grep skipped a folder listed in `.ignore` when
 searching its parent and found it when given the folder or a file in it; Glob
 listed it either way. Shell `rg` honours `.ignore` too, and `--no-ignore-dot`
@@ -164,6 +187,12 @@ is never edited after writing and research only to correct a fact
 ([`000-process.md` § Document types](../000-process.md#document-types)), so
 their records live in one registry, `sdd/records.yml`: status from a fixed
 vocabulary, what superseded it, and optional scope (spec IDs and paths). A
+research document is a top-level `sdd/research/research-*.md` file, or a
+subfolder of `sdd/research/` whose `report.md` or else `README.md` is its
+entry; one registry entry covers the folder. That gives 74 documents, 65 files
+and 9 folders [corpus: research_documents]. Four subfolders have neither
+file; Phase 0 registers each as a companion of the document it serves
+(§ Document types), or as a document with an entry written for it. A
 lint fails on a record without an entry, an entry without a record, a value
 outside the vocabulary, or an `Amends` target that does not exist. No `Amended
 by` field is added: a reader that needs it derives it from the `Amends`
@@ -247,7 +276,7 @@ others are fixed by an amendment to this RFC before they run.
 
 | Phase | Delivers | Measure | Decision rule |
 | --- | --- | --- | --- |
-| 0 | D1 class map, the two amended rows of D1, D2 RFC tables and `sdd/records.yml` with its lint, `.ignore` | (a) A query set fixed in the Phase 0 PR's first commit, before `.ignore` exists: the searches the Detailed checklist's rows prescribe, and a ripple search for one renamed ID, path and script each. Each query's hits are labelled *needed* or not for its task before the run; the measure is the needed hits inside `sdd/traces/` or `sdd/decisions/`. (b) Every `rg` derivation in any record, frozen ones included, whose search root contains either path (no path named means the repo root), enumerated by command in the PR | `.ignore` ships if (a) no query has a needed hit in either path, and (b) each enumerated derivation in an editable record gains `--no-ignore-dot` or an explicit path in the same PR, and each in a frozen record is listed in a comment in `.ignore` as needing `--no-ignore-dot` to re-run. Otherwise D1 and D2 ship and `.ignore` returns to this RFC as Draft |
+| 0 | D1 class map, the three statements D1 amends, the trace schema moved out of `sdd/traces/`, D2 RFC tables and `sdd/records.yml` with its lint, `.ignore` | (a) A query set fixed in the Phase 0 PR's first commit, before `.ignore` exists: the searches the Detailed checklist's rows prescribe, and a ripple search for one renamed ID, path, script and ripple-check row each. Each query's hits are labelled *needed* or not for its task before the run; the measure is the needed hits inside `sdd/traces/` or `sdd/decisions/`. (b) Every `rg` derivation in any record, frozen ones included, whose search root contains either path (no path named means the repo root), enumerated by command in the PR | `.ignore` ships if (a) no query has a needed hit in either path, and (b) each enumerated derivation in an editable record gains `--no-ignore-dot` or an explicit path in the same PR, and each in a frozen record is listed in a comment in `.ignore` as needing `--no-ignore-dot` to re-run. Otherwise D1 and D2 ship and `.ignore` returns to this RFC as Draft |
 | 1 | D3 brief | Search-and-reread cycles per delivery by [BK-414's dossier](../backlog/bk-414-sdd-lookup.md) method; related-item findings in review that the brief did not list | Fixed after [BK-420](../BACKLOG.md) reports, since the brief builds on the tool it measures |
 | 2 | D6 | Bytes per answered event in new logs; the October to November drop explained | Fixed after the drop is explained |
 | 3 | D4 view, `CLAUDE.md` invariants | Negative-tag rate of `CLAUDE.md`, `CLAUDE-REFERENCE.md` and amended ADRs [outcomes], against the rate at Phase 3's start | Fixed at Phase 3's start |
@@ -256,7 +285,14 @@ others are fixed by an amendment to this RFC before they run.
 
 Phase 0's rule cannot reach searches no record writes down, such as an agent's
 own during a ripple check: (a) samples them through the searches the checklist
-prescribes, and the rest is the risk an accepted Phase 0 takes.
+prescribes, and the rest is the risk an accepted Phase 0 takes. One prescribed
+ripple already needs hits inside `sdd/traces/`: the comment above the Pre-work
+index says trace section strings cite row names verbatim, so renaming a row
+"requires updating those too", while the Detailed checklist's *Authority
+direction amended* row calls a trace "a record of what was read, never
+rewritten". The two disagree. If the comment holds, the renamed-row query has
+needed hits in a hidden path and (a) fails; Phase 0 states which clause it
+measures against before the run.
 
 ## Alternatives Considered
 
@@ -297,8 +333,9 @@ PR.**
   0 adds a lint over `sdd/rfcs/`, `sdd/audits/`, `sdd/research/` and
   `sdd/records.yml`, a table to the RFC template, a pointer from
   [`000-process.md` § Document types](../000-process.md#document-types) to
-  the registry, and amends that table's RFC row and the *Authority direction
-  amended* row of `sdd/CLAUDE-REFERENCE.md` (D1). Phase 2 amends RFC-0018 D2; Phase 3 edits `CLAUDE.md`.
+  the registry; it amends that table's RFC row and both presentations of the
+  *Authority direction amended* trigger in `sdd/CLAUDE-REFERENCE.md`, and
+  moves the trace schema out of `sdd/traces/` (D1). Phase 2 amends RFC-0018 D2; Phase 3 edits `CLAUDE.md`.
 - **Performance:** none at runtime. A broad Grep skips `sdd/traces/` and
   `sdd/decisions/` once `.ignore` ships.
 - **Testing:** tests under `tests/scripts/` for the registry lint (each of its
@@ -321,8 +358,8 @@ PR.**
    explicit exception to Rule 4, which D4 then builds on, or keeps Rule 4 as
    written, and the address becomes a heading path.
 2. **The body of an accepted RFC.** Is it a rule in itself, or only through
-   the specs and ADRs it produced and D4's view? Phase 0, because the two rows
-   D1 contradicts are amended to its answer.
+   the specs and ADRs it produced and D4's view? Phase 0, because the three
+   statements D1 contradicts are amended to its answer.
 3. **`sdd/observe/`.** Classed as rules here, because records feed specs and
    the ground register binds. Its records also read as experience; Phase 0
    confirms or splits the path.
