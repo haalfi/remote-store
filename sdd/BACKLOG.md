@@ -1173,6 +1173,14 @@ CHANGELOG the release body is built from — say what is actually true.
   and BK-436 carry that range (2026-10-14). `/ship` § Orient finds related work this way.
   Open decision: expand ranges, or reject range syntax on attribute lines.
 
+- [~] **BK-513 — An agent cannot tell which records bind, so it routes through the files traces tag as most misleading**
+  spec: — · effort: L · audience: contributor.process, contributor.tooling
+  Rules (specs, accepted decisions, process docs) and experience (traces, decision logs, research,
+  audits) share one search space; status has a fixed form only in ADRs, and the rule in force
+  is assembled by hand from amendment chains. [RFC-0032](rfcs/rfc-0032-rules-and-experience.md)
+  (Draft) splits the two and phases access to each; Phase 1 needs BUG-325 and BK-420.
+  Open decision: accept Phase 0 (class map, status records, `.ignore`).
+
 ---
 
 <a id="gate-cost"></a>
