@@ -20,7 +20,10 @@ Run from the repo root: ``python sdd/rfcs/rfc-0032/corpus.py``. Prints one
   "amends" that names another RFC or ADR; ``most_amended``: the records those
   lines name, by count of naming records. A heuristic over prose, stated as
   one: a record that amends without the word, or names a record on a later
-  line, is missed.
+  line, is missed. ``amended_by_notes``: ADRs and RFCs holding a hand-written
+  note, and the notes they hold: an italic or bold ``*Amended by`` (ADRs, at
+  the amended clause) or a line opening ``Amended by [`` (RFCs, in their Status
+  section). A prose mention such as an "Amended by RFC-0025" line is not a note.
 * ``budget_raises``: entries in ``sdd/process-budget.json`` ``raises``, the
   first ``from`` and the last ``to``; ``budget_raises_citing_review``: those
   whose ``reason`` contains the word "review" or "round".
@@ -31,8 +34,9 @@ Run from the repo root: ``python sdd/rfcs/rfc-0032/corpus.py``. Prints one
   backticks or whitespace, split by whether the line is a ``#`` comment: a
   line outside a comment is a command that would read ``.ignore``.
 
-This RFC's own files (``sdd/rfcs/rfc-0032*``) are left out of every count, so
-the figures describe the corpus the RFC is about, not the RFC.
+This RFC's own files (``sdd/rfcs/rfc-0032*``) and the trace of the work that
+wrote it (``SELF_TRACE``) are left out of every count, so the figures describe
+the corpus the RFC is about, not the RFC.
 """
 
 from __future__ import annotations
@@ -45,6 +49,7 @@ from collections import Counter
 from pathlib import Path
 
 SELF = "sdd/rfcs/rfc-0032"
+SELF_TRACE = "sdd/traces/bk-513-rules-and-experience-rfc.yml"
 
 SKIP_DIRS = {
     ".git",
@@ -88,7 +93,7 @@ def volume() -> None:
             if os.path.splitext(name)[1] not in EXTS:
                 continue
             rel = os.path.normpath(os.path.join(rel_dir, name)).replace(os.sep, "/")
-            if rel.startswith(SELF):
+            if rel.startswith(SELF) or rel == SELF_TRACE:
                 continue
             n = words(rel)
             files += 1
@@ -143,6 +148,17 @@ def amendments() -> None:
             targets.update(named)
     print(f"amending_records: {amending}")
     print("most_amended: " + ", ".join(f"{k} {v}" for k, v in targets.most_common(5)))
+    notes: Counter[str] = Counter()
+    note = re.compile(r"\*Amended by\b|^Amended by \[", re.M)
+    for kind, pattern in (("ADRs", "sdd/adrs/0*.md"), ("RFCs", "sdd/rfcs/rfc-*.md")):
+        for path in glob.glob(pattern):
+            if path.replace(os.sep, "/").startswith(SELF):
+                continue
+            n = len(note.findall(read(path)))
+            if n:
+                notes[kind + " files"] += 1
+                notes[kind + " notes"] += n
+    print("amended_by_notes: " + ", ".join(f"{k} {v}" for k, v in sorted(notes.items())))
 
 
 def budget() -> None:

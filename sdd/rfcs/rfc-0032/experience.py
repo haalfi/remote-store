@@ -23,6 +23,10 @@ Run from the repo root: ``hatch run python sdd/rfcs/rfc-0032/experience.py``
   (``tool_input`` and ``tool_response``), against the bytes of the distinct
   objects among them.
 * ``dialogs_by_month``: ``asked`` events by the month of their ``ts``.
+
+The trace and decision log of the work that wrote RFC-0032 (``SELF``) are left
+out of every count, so the figures describe the corpus the RFC is about and do
+not move with each edit to its own records.
 """
 
 from __future__ import annotations
@@ -35,9 +39,18 @@ from pathlib import Path
 
 import yaml
 
+SELF = {
+    "sdd/traces/bk-513-rules-and-experience-rfc.yml",
+    "sdd/decisions/0c67f6d6-139f-5ad4-b0a3-36eba576abb8.jsonl",
+}
+
+
+def listed(pattern: str) -> list[str]:
+    return sorted(p for p in glob.glob(pattern) if p.replace(os.sep, "/") not in SELF)
+
 
 def traces() -> None:
-    files = sorted(glob.glob("sdd/traces/[!_]*.yml"))
+    files = listed("sdd/traces/[!_]*.yml")
     n_words = n_bytes = steps = 0
     outcomes: Counter[str] = Counter()
     fill: Counter[str] = Counter()
@@ -68,7 +81,7 @@ def traces() -> None:
 
 
 def decisions() -> None:
-    files = sorted(glob.glob("sdd/decisions/*.jsonl"))
+    files = listed("sdd/decisions/*.jsonl")
     events: Counter[str] = Counter()
     months: Counter[str] = Counter()
     answered = free_text = all_bytes = unique_bytes = 0

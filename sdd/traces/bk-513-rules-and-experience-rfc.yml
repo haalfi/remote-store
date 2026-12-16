@@ -125,8 +125,9 @@ phases:
         section: "Rules, Document types"
         read_type: gate
         extract: >-
-          Research and audits are never edited after writing, so their status cannot go in a header;
-          D2 puts it in a registry. The RFC row says "kept as historical reference" while RFC Status
+          Audits are never edited after writing and research only to correct a fact (I first read both
+          as frozen; the PR #1219 fix pass corrected D2), so their status cannot go in a header; D2
+          puts it in a registry. The RFC row says "kept as historical reference" while RFC Status
           sections carry later amendments (RFC-0018, RFC-0030), so whether an RFC is mutable had to be
           read from practice
         outcome: unclear
@@ -165,4 +166,47 @@ phases:
         extract: >-
           The one rg in scripts/ and .github/ is a derivation in a comment naming CHANGELOG.md by path,
           which an .ignore leaves reachable
+        outcome: ok
+  - id: review_fix
+    name: PR #1219 fix pass (five findings, all verified before fixing)
+    steps:
+      - file: sdd/adrs/0033-ship-convergence-driven-review.md
+        section: "Decision (Amended by notes, lines 75 to 115)"
+        read_type: verify
+        extract: >-
+          Accepted ADRs carry clause-level Amended by notes (23 in 12 ADRs; RFCs 10 in 4 Status
+          sections, corpus.py amended_by_notes). My M2 claimed nothing shows the result; I had counted
+          Amends fields and never searched for the reverse note
+        outcome: ok
+      - file: sdd/research/token-usage/report.md
+        section: "5. Review-loop anatomy (class and checkable tables)"
+        read_type: verify
+        extract: >-
+          94% is "by a command or by listing the cases"; by command alone 130 of 321, RULE class 34.
+          I had quoted the Answer line's first half only
+        outcome: ok
+      - file: .claude/skills/rvw-pr/SKILL.md
+        section: "Step 2 (prose findings, research § 9.4)"
+        read_type: verify
+        extract: >-
+          A rules file binds every prose finding to a research section, so `.ignore` over all research
+          would hide a binding form; decided (dialog, this log) to split class from visibility and list
+          only sdd/traces/ and sdd/decisions/
+        outcome: ok
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Detailed checklist, Authority direction amended"
+        read_type: verify
+        extract: "Skips sdd/rfcs/ as records; D1 classes RFCs as rules, so Phase 0 amends this row"
+        outcome: ok
+      - file: sdd/audits/audit-023-kernel-migration-readiness.md
+        section: "rg derivations (lines 624, 666, 746)"
+        read_type: verify
+        extract: "Repo-root rg derivations in a frozen record: why audits stay out of .ignore"
+        outcome: ok
+      - file: sdd/BACKLOG-DONE.md
+        section: "BK-486"
+        read_type: verify
+        extract: >-
+          Housekeeping dialogs skipped and base-branch events held in .pending/ since 2026-10-23
+          (PR #1175 merged_at): a known part of the October-to-November drop OQ4 had left unnamed
         outcome: ok
