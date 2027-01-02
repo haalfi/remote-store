@@ -202,15 +202,15 @@ def _status_problem(path: str, registry: Registry, known: set[str]) -> str | Non
 def check_documents(root: Path, registry: Registry, files: list[str]) -> list[str]:
     """Cases 1 to 3: documents against entries, entry values, research folders."""
     known = set(files)
-    folder_docs, _, others = research_folders(root, files)
+    folder_docs, companions, others = research_folders(root, files)
     documents = {p for p in files if _AUDIT_RE.fullmatch(p) or _RESEARCH_RE.fullmatch(p)} | set(folder_docs)
     errors = [f"{p}: no entry under 'records' in {REGISTRY}" for p in sorted(documents - set(registry.records))]
     for path in registry.records:
         if path not in documents:
-            reason = (
-                "its folder is a companion: a top-level document links into it" if path in known else "no such file"
-            )
-            errors.append(f"{REGISTRY}: entry {path} is no audit or research document: {reason}")
+            reason = "" if path in known else ": no such file"
+            if any(str(path).startswith(f"sdd/research/{c}/") for c in companions):
+                reason = ": its folder is a companion, because a top-level document links into it"
+            errors.append(f"{REGISTRY}: entry {path} is no audit or research document{reason}")
         elif problem := _status_problem(path, registry, known):
             errors.append(f"{REGISTRY}: {path}: {problem}")
     for folder in others:

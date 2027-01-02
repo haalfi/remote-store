@@ -181,6 +181,11 @@ def test_successor_that_is_superseded_itself_passes(seed):
     assert gate.check(seed(files=files))[0] == []
 
 
+def test_entry_for_a_file_of_another_kind_is_not_called_missing_or_a_companion(seed):
+    files = _registry("records:\n", "records:\n  sdd/adrs/0001-a.md: current\n")
+    assert _only_error(seed(files=files)).endswith("sdd/adrs/0001-a.md is no audit or research document")
+
+
 # --- research folders ---------------------------------------------------------
 
 
