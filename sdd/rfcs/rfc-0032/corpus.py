@@ -48,8 +48,9 @@ reads the files ``git ls-files`` lists, so an untracked file in the checkout
 * ``schema_path_references``: tracked files outside ``sdd/traces/`` naming
   ``traces/_schema.yml``, and the occurrences, split three ways: files a
   Phase 0 move edits; files kept as written (``KEPT``: research, audits,
-  decision logs, ADRs, the done register, the development story); and RFCs,
-  whose body Open Question 2 decides. ``schema_path_code_sites``: lines that
+  decision logs, ADRs, the done register, the development story); and RFC
+  bodies, which Open Question 2 decides (an RFC's ``.py`` evidence script is
+  code, so it counts as edited). ``schema_path_code_sites``: lines that
   build the path from parts (``"traces" / "_schema.yml"`` or ``TRACES_DIR /
   "_schema.yml"``), which the literal count cannot see and which break first.
   ``schema_path_links``: Markdown links to the path in kept records, which
@@ -273,9 +274,9 @@ def links_and_tools() -> None:
     refs = {p: n for p, n in refs.items() if n}
     groups = {"edited": {}, "kept as written": {}, "RFCs (Open Question 2)": {}}
     for p, n in refs.items():
-        key = (
-            "kept as written" if under(p, KEPT) else "RFCs (Open Question 2)" if p.startswith("sdd/rfcs/") else "edited"
-        )
+        # An RFC's evidence script is code that runs at the working tree, so the move edits it.
+        rfc_body = p.startswith("sdd/rfcs/") and not p.endswith(".py")
+        key = "kept as written" if under(p, KEPT) else "RFCs (Open Question 2)" if rfc_body else "edited"
         groups[key][p] = n
     split = "; ".join(f"{k} {len(g)} files, {sum(g.values())}" for k, g in groups.items())
     print(f"schema_path_references: {len(refs)} files, {sum(refs.values())} occurrences: {split}")

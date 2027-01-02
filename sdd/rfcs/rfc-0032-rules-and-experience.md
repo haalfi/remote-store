@@ -55,9 +55,10 @@ more.** Without this RFC's trace they have 35 of 441 and 33 of 465 citing steps 
 6.4% over all 7,101 steps [experience: negative_tag_rate, routing_doc_tags];
 the trace-outcome report itself calls a high count on a file every trace
 opens exposure rather than failure rate [outcomes]. Where the tags fall
-matters more. On `BACKLOG.md`, 30 of the 35 name the item being worked: a
-stale claim or prescription in that item's body, not the index that routed to
-it, and nothing in this RFC prevents those. On `CLAUDE-REFERENCE.md`, 31 of
+matters more. On `BACKLOG.md`, 27 of the 35 name an item the trace works
+(its `id`, `source_items` or `co_shipped_items`) and 3 another item: a stale
+claim or prescription in an item's body, not the index that routed to it,
+and nothing in this RFC prevents those. On `CLAUDE-REFERENCE.md`, 31 of
 the 33 sit on the ripple-check table, whose rows answer a neighbouring
 question ([BK-346](../BACKLOG.md)) and can outgrow their form: the Pre-work
 index promises one line per trigger, and its Supported interpreter set row
@@ -70,7 +71,9 @@ shape; D3 only hands a reader the rows its item names.
 clause, and a reader assembles the clause in force from several files**
 [corpus: amending_records]. The count reads only the structured sources, an
 ADR's `Amends` row and the notes below, because prose mentions an amendment
-without making one [corpus: amendment_edges]. RFC-0024 is amended by six
+without making one [corpus: amendment_edges]. It counts amendments one record
+makes to another; an RFC its own work revises in place, as RFC-0018's Status
+records, holds the clause in force where it stands (D4). RFC-0024 is amended by six
 records and ADR-0033 by five [corpus: most_amended]. For 28 of the 30
 amendments the amended record carries a hand-written note [corpus:
 amendment_edges]: 23 notes at the amended clause in 12 ADRs, 10 in the Status
@@ -186,19 +189,27 @@ the folder found only the schema and no trace, which breaks the explicit-path
 access this class promises. So the Phase 0 PR that ships `.ignore` also moves
 the schema to `sdd/templates/trace-schema.yml`, a rules path the map already
 covers and the folder that holds the shape an authored record takes (decided
-in this RFC's decision log). It edits 49 references in 26 tracked files
-[corpus: schema_path_references] and 11 code sites in 5 files that build the
+in this RFC's decision log). It edits 51 references in 27 tracked files
+[corpus: schema_path_references], among them
+[`rfc-0016-measure.py`](rfc-0016-measure.py), an RFC's evidence script that
+reads the schema at the working tree by default and so is code, not an RFC
+body: it reads the new path and falls back to the old one for a `--at`
+revision before the move. It also edits 11 code sites in 5 files that build the
 path from parts, such as `TRACES_DIR / "_schema.yml"` in
 `scripts/check_traces.py`, which no text search for the path finds and which
 fail first [corpus: schema_path_code_sites]. Another 40 in 17 files sit in
-records the process keeps as written (research, the done register). Two
-lines among them carry a Markdown link to it, which `scripts/docs/check_links.py` (and
+records the process keeps as written (research, the done register). Four
+are research scripts in `research/token-usage/`, two of them spelling the
+path as an escaped regex no literal count finds (a Grep for
+`traces/_schema\.yml`); they read git history at fixed dates or classify
+recorded sessions, where the old path is the right one, so they stay as
+written. Two lines among them carry a Markdown link to it, which `scripts/docs/check_links.py` (and
 `check_docs_framework.py` G-05) fails once their target is gone
 [corpus: schema_path_links]. Their targets are corrected as a factual
 correction, the one edit [`000-process.md` § Document types](../000-process.md#document-types)
 allows a research document, and the done register's entry is treated alike;
-the prose mentions keep the old path, which is the move's cost. The other 9,
-in 5 RFCs, follow Open Question 2's answer. Without `.ignore` the schema stays
+the prose mentions keep the old path, which is the move's cost. The other 7,
+in 4 RFC bodies, follow Open Question 2's answer. Without `.ignore` the schema stays
 where it is, classed as a rule by the map's entry for it.
 
 **Class decides authority; `.ignore` decides only what a broad search skips.**
@@ -331,7 +342,12 @@ Learnings].
 
 **A generator turns the `Amends` fields into one view per amended record:
 each amended clause, the records that amend it, in order, with links.**
-The notes of M2 already mark each amended ADR clause in place. What the view
+Its subject is an amendment made by another record. An RFC's own build steps,
+probes and follow-ups also revise it in place and list each revision in its
+Status section, as RFC-0018's lists six; that rewrites the clause where it
+stands, so the clause in force needs no assembly and no view, and no `Amends`
+row is possible, there being no amending record. The notes of M2 already mark
+each amended ADR clause in place. What the view
 adds is the whole chain in one file: a reader of the eight `/ship` records
 gets the amended clauses of all of them, ordered across records, with RFC
 amendments placed at the clause rather than in a Status section. A `--check`
@@ -425,9 +441,11 @@ missing a binding rule, and an agent citing one no longer in force.**
 - **Tiers by recency (hot, warm, cold).** Rejected: age does not decide
   whether a record binds. The oldest spec still in force binds; last week's
   trace does not.
-- **Amending records in place.** Rejected in the scope dialog for generated
-  views (D4): it would amend ADR immutability and the RFC lifecycle, and lose
-  the amended text a reader may need to see.
+- **Rewriting a record in place when another record amends it.** Rejected in
+  the scope dialog for generated views (D4): it would amend ADR immutability
+  and the RFC lifecycle, and lose the amended text a reader may need to see.
+  This is not the revision an RFC's own work already makes to it, which D4
+  leaves alone.
 - **A header in every record.** Rejected for audits and research: it edits
   records the process declares frozen. D2 uses a registry there.
 - **Moving experience to another branch or repository.** Rejected: it breaks

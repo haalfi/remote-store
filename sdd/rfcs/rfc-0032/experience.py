@@ -70,7 +70,7 @@ def listed(pattern: str) -> list[str]:
 
 NEGATIVE = ("misleading", "unclear")
 ROUTING_DOCS = ("sdd/BACKLOG.md", "sdd/CLAUDE-REFERENCE.md")
-ITEM_ID = re.compile(r"\b(?:BK|BUG|ID|AF|BL)-\d+[a-z]?\b")  # backlog prefixes, as sdd/BACKLOG.md defines them
+ITEM_ID = re.compile(r"\b(?:BK|BUG|ID|AF|BL|UC)-\d+[a-z]?\b")  # the trace schema's id prefixes
 RIPPLE = re.compile(r"(?i)ripple|pre-work")  # the table's name or its first presentation
 
 
@@ -89,6 +89,10 @@ def traces() -> None:
         for key in ("orient", "decisions", "review"):
             if doc.get(key):
                 fill[key] += 1
+        # The items this trace works: its id, the items it was opened for, and those it closed alongside.
+        own = {str(doc.get("id", ""))} | {
+            str(i) for k in ("source_items", "co_shipped_items") for i in doc.get(k) or []
+        }
         for phase in doc.get("phases") or []:
             for step in (phase or {}).get("steps") or []:
                 steps += 1
@@ -98,7 +102,14 @@ def traces() -> None:
                     routing[target]["reads"] += 1
                     if step.get("outcome") in NEGATIVE:
                         section = str(step.get("section", ""))
-                        kind = "item" if ITEM_ID.search(section) else "ripple" if RIPPLE.search(section) else "other"
+                        ids = set(ITEM_ID.findall(section))
+                        kind = (
+                            ("own" if ids & own else "related")
+                            if ids
+                            else "ripple"
+                            if RIPPLE.search(section)
+                            else "other"
+                        )
                         routing[target][kind] += 1
                 if target.startswith("sdd/traces/") and not target.startswith("sdd/traces/_"):
                     reads["traces"] += 1
@@ -113,10 +124,11 @@ def traces() -> None:
     negative = sum(outcomes[k] for k in NEGATIVE)
     print(f"negative_tag_rate: {negative} of {steps} steps, {negative / steps:.1%}")
     for doc, c in routing.items():
-        n = c["item"] + c["ripple"] + c["other"]
+        n = c["own"] + c["related"] + c["ripple"] + c["other"]
         print(
             f"routing_doc_tags: {doc} {n} of {c['reads']} reads, {n / c['reads']:.1%}; section names "
-            f"a backlog item {c['item']}, the ripple-check table {c['ripple']}, other {c['other']}"
+            f"the trace's own item {c['own']}, another item {c['related']}, "
+            f"the ripple-check table {c['ripple']}, other {c['other']}"
         )
 
 

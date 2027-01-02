@@ -190,7 +190,7 @@ phases:
           which an .ignore leaves reachable
         outcome: ok
   - id: review_fix
-    name: PR #1219 fix passes (rounds 1 to 7; every finding verified before fixing)
+    name: PR #1219 fix passes (rounds 1 to 8; every finding verified before fixing)
     steps:
       - file: sdd/adrs/0033-ship-convergence-driven-review.md
         section: "Decision (Amended by notes, lines 75 to 115)"
@@ -391,4 +391,27 @@ phases:
           Dossiers stay in sdd/backlog/ after their item closes (ADR-0041), so D1 classes a dossier by
           register (decided in the dialog). Any BACKLOG.md link over-counted: bk-414 is done and only
           cited in prose, so the rule reads an open item's Detail: line, giving 72 rules and 38 experience
+        outcome: ok
+      - file: sdd/rfcs/rfc-0018-decision-capture-at-dialog-time.md
+        section: "Status"
+        read_type: verify
+        extract: >-
+          Round 8: six in-place revisions by its own build (step 0, a failure probe, acceptance, step 2's
+          review, BK-486 and its follow-up), none by another record; M2 and D4 now scope themselves to
+          amendments one record makes to another, since an in-place revision holds the clause in force
+        outcome: ok
+      - file: sdd/rfcs/rfc-0016-measure.py
+        section: "_audience_enum"
+        read_type: verify
+        extract: >-
+          Reads sdd/traces/_schema.yml at the working tree by default, so it is code the move edits, not an
+          RFC body; corpus.py now groups an RFC's .py as edited (51 in 27; RFC bodies 7 in 4). The research
+          scripts' literal and escaped-regex forms read history or recorded sessions and stay as written
+        outcome: ok
+      - file: sdd/rfcs/rfc-0032/experience.py
+        section: "traces(): routing_doc_tags"
+        read_type: verify
+        extract: >-
+          My own M1 split counted any item ID in a section as "the item being worked"; comparing with the
+          trace's id, source_items and co_shipped_items gives 27 own and 3 another item of BACKLOG.md's 35
         outcome: ok
