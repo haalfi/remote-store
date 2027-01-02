@@ -1,0 +1,517 @@
+id: BK-513
+title: "An agent cannot tell which records bind, and assembles the rule in force by hand"
+trigger: >-
+  The maintainer asked how Claude agents should work in a repo whose intent, constraints, decisions,
+  specs, RFCs, audits, research, skills, traces and decision logs had grown to a large knowledge base,
+  then asked for the best combination of the ideas discussed as an RFC. Analysis in the same session:
+  the navigation docs carry the most negative trace tags, status is machine-readable for ADRs only,
+  amendment chains are walked by hand, and experience records share the rules' search space.
+source_items:
+  - BK-513
+audience:
+  - contributor.process
+  - contributor.tooling
+decisions:
+  # Directions undecided, pros and cons asked, Vehicle skipped (first dialog); the scope dialog was
+  # interrupted once and stands unanswered in the log; re-asked, scope, amendment model, RAG and
+  # evidence home were decided (third dialog, all four recommended options)
+  - sdd/decisions/0c67f6d6-139f-5ad4-b0a3-36eba576abb8.jsonl
+expected_ripples:
+  # Backlog item touched: the item, its trace, the decision log
+  - sdd/BACKLOG.md
+orient:
+  # Found at 3d42077 by:
+  #   hatch run backlog-find "(?i)\btrace|decision log|sdd_lookup|lookup tool|token|orient|digest|process.budget|retriev|consolidat|CLAUDE\.md|CLAUDE-REFERENCE|amend|research-|dossier format" --max 80
+  #   hatch run backlog-outline (sections 6, 7, 8 hold the process items)
+  #   hatch run backlog-show BK-397 BK-420 ID-267 BK-363 BK-361 BK-384 ID-268 BUG-325
+  # The item has no spec IDs, so only the file half ran: the files the RFC's phases touch are
+  # sdd/decisions/, sdd/traces/, scripts/sdd_lookup.py, CLAUDE.md, sdd/process-budget.json, and
+  # (missed until PR #1219 round 4) Phase 0's sdd/CLAUDE-REFERENCE.md, sdd/000-process.md and
+  # sdd/templates/rfc-template.md, found by:
+  #   hatch run backlog-find "(?i)CLAUDE-REFERENCE|000-process|rfc-template|ripple.check|Document types|Authority direction" --max 80
+  # Open hits: BK-346, BK-466, BK-363 (below), BUG-267 (matched on a Rule 7 citation only).
+  - items: [BK-397]
+    verdict: constrains
+    evidence: >-
+      RFC-0018 § Summary keeps "the dialog verbatim" in sdd/decisions/<session_id>.jsonl with three
+      readers (trace, check_traces.py, /pr); D2 governs the format and _schema.yml § decisions says a
+      log is never edited to match a trace. Compaction therefore amends D2 for new events only, and
+      BK-397's pending step 3 (/pr Decisions section) stays with BK-397. (Superseded in PR #1219
+      round 6: the answered event's content is D1's, "verbatim, not parsed"; compaction was dropped,
+      so D6 amends nothing in RFC-0018 and the constraint now binds only its reader.)
+  - items: [BK-420, BUG-325]
+    verdict: constrains
+    evidence: >-
+      BK-420 measures sdd_lookup.py against 78 search-and-reread cycles before its pointers are kept;
+      BUG-325: backlog-find --spec misses range-valued spec lines, and "/ship § Orient finds related
+      work this way". A brief built on both waits for BK-420's result and needs BUG-325 fixed first.
+  - items: [BK-361]
+    verdict: constrains
+    evidence: >-
+      "Typography rules are asserted in CLAUDE.md and enforced by nobody": the shape the rules-to-checks
+      phase targets, so it becomes that phase's first instance rather than a separate design.
+  - items: [BK-346]
+    verdict: constrains
+    evidence: >-
+      Its dossier: "Any row change lands in both presentations", and check_ripple_parity.py enforces
+      trigger parity one way only. Phase 0 amends the Authority direction amended row in both, and
+      instance 5 (an authority scope widening leaves restating copies unfound) is the shape of D1
+      reclassifying sdd/rfcs/, so the Phase 0 search for restating copies covers .claude/ too.
+      BK-346's open decision (row, widened row or deletion) stays with BK-346.
+  - items: [BK-466, BUG-267]
+    verdict: unrelated
+    evidence: >-
+      BK-466 wants a design-note placement in AUTHORING.md or a narrower SPEC-DESIGN Rule 1; Phase 0
+      edits the RFC row of 000-process § Document types and adds a registry pointer, not a new type.
+      BUG-267 matched only on a 000-process Rule 7 citation.
+  - items: [ID-268, BK-384, BK-363, ID-267]
+    verdict: unrelated
+    evidence: >-
+      All four concern how a trace is written or closed (review block paste, RFC-0015 graduation,
+      the /pr trace gate, the trace-outcome revisit). The RFC reads traces and leaves their authoring
+      unchanged, which its Impact section states.
+phases:
+  - id: analyze
+    name: Measure the corpus and how agents use it
+    steps:
+      - file: sdd/research/token-usage/report.md
+        section: "Answer, 3, 6, 8, 9, Learnings"
+        read_type: gate
+        extract: >-
+          Instruction files are about 2 to 3% of re-read context; spend is calls times context and sits
+          after the PR opens. So the corpus's problem is routing and authority, not its token share
+        outcome: ok
+      - file: sdd/process-budget.json
+        section: "(full)"
+        read_type: reference
+        extract: "Raises recorded per item, many a review-round clause; no fall recorded"
+        outcome: ok
+      - file: scripts/report_trace_outcomes.py
+        section: "hatch run report-trace-outcomes (output)"
+        read_type: reference
+        extract: "BACKLOG.md 35 and CLAUDE-REFERENCE.md 33 negative tags lead the ranking"
+        outcome: ok
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Ripple-check table / Pre-work index"
+        read_type: reference
+        extract: >-
+          Promises one line per trigger; the Supported interpreter set row is a paragraph, an index cell
+          outgrowing its form
+        outcome: ok
+      - file: .claude/settings.json
+        section: "hooks"
+        read_type: reference
+        extract: "PreToolUse hooks deny cat, head, grep, find and echo in Bash; measurement moved to scripts"
+        outcome: ok
+      - file: sdd/adrs/0046-review-tools-come-from-the-agent.md
+        section: "Status"
+        read_type: reference
+        extract: >-
+          ADRs carry a Status table with an Amends row, the machine-readable form D2 extends; my first
+          status regex looked for prose and counted every ADR as status-less
+        outcome: ok
+      - file: sdd/traces/_schema.yml
+        section: "orient, decisions, phases, step"
+        read_type: gate
+        extract: "Trace shape, orient verdict form, decisions list of log paths"
+        outcome: ok
+  - id: orient
+    name: Orient
+    steps:
+      - file: sdd/BACKLOG.md
+        section: "BK-397, BK-420, ID-267, BK-363, BK-361, BK-384, ID-268, BUG-325 (items)"
+        read_type: gate
+        extract: "Clusters and verdicts recorded under orient"
+        outcome: ok
+      - file: sdd/rfcs/rfc-0018-decision-capture-at-dialog-time.md
+        section: "Status, Summary, D2"
+        read_type: gate
+        extract: >-
+          Logs are verbatim and append-only; D2 owns the format, so compaction amends D2 (misread:
+          D1 fixes what an answered event holds, found in round 6; my miss, not the RFC's)
+        outcome: ok
+      - file: sdd/rfcs/rfc-0020-ship-token-interventions.md
+        section: "Status, Summary"
+        read_type: reference
+        extract: "Precedent: approve Phase 0 only, with a decision rule fixed before the run"
+        outcome: ok
+      - file: .claude/skills/ship/SKILL.md
+        section: "Orient"
+        read_type: gate
+        extract: "Find, cluster, read, judge, record, recommend in one dialog"
+        outcome: ok
+  - id: design
+    name: RFC-0032 and its derivations
+    steps:
+      - file: sdd/000-process.md
+        section: "Rules, Document types"
+        read_type: gate
+        extract: >-
+          Audits are never edited after writing and research only to correct a fact (I first read both
+          as frozen; the PR #1219 fix pass corrected D2), so their status cannot go in a header; D2
+          puts it in a registry. The RFC row says "kept as historical reference" while RFC Status
+          sections carry later amendments (RFC-0018, RFC-0030), so whether an RFC is mutable had to be
+          read from practice
+        outcome: unclear
+      - file: sdd/templates/rfc-template.md
+        section: "(full)"
+        read_type: gate
+        extract: "Section order: Status, Summary, Motivation, Proposal, Alternatives, Impact, Open Questions, References"
+        outcome: ok
+      - file: sdd/CONTENT-RULES.md
+        section: "Rules 7 and 8, Last pass"
+        read_type: gate
+        extract: "Every section leads with its claim; detail only for what the RFC owns"
+        outcome: ok
+      - file: sdd/BACKLOG.md
+        section: "How this file works"
+        read_type: gate
+        extract: "Item shape, attributes, ordering: BK-513 sits after BUG-325, which Phase 1 needs"
+        outcome: ok
+      - file: sdd/rfcs/rfc-0015/findings.py
+        section: "module docstring"
+        read_type: reference
+        extract: "Precedent for derivation scripts beside an RFC, each figure's rule in the docstring"
+        outcome: ok
+      - file: pyproject.toml
+        section: "[tool.hatch.envs.default.scripts] lint, format-check"
+        read_type: verify
+        extract: >-
+          lint covers src/ tests/ examples/ scripts/ only, so ruff ran on rfc-0032/ by hand at
+          --target-version py311 and caught a backslash inside an f-string, a syntax error on the
+          floor that the 3.13 session interpreter had run without complaint. The fast gate stopped on
+          F402 in scripts/drift_report.py, untouched here
+        outcome: ok
+      - file: scripts/check_breaking_migration_link.py
+        section: "line 142 comment"
+        read_type: verify
+        extract: >-
+          The one rg in scripts/ and .github/ is a derivation in a comment naming CHANGELOG.md by path,
+          which an .ignore leaves reachable
+        outcome: ok
+  - id: review_fix
+    name: PR #1219 fix passes (rounds 1 to 9; every finding verified before fixing)
+    steps:
+      - file: sdd/adrs/0033-ship-convergence-driven-review.md
+        section: "Decision (Amended by notes, lines 75 to 115)"
+        read_type: verify
+        extract: >-
+          Accepted ADRs carry clause-level Amended by notes (23 in 12 ADRs; RFCs 10 in 4 Status
+          sections, corpus.py amended_by_notes). My M2 claimed nothing shows the result; I had counted
+          Amends fields and never searched for the reverse note
+        outcome: ok
+      - file: sdd/research/token-usage/report.md
+        section: "5. Review-loop anatomy (class and checkable tables)"
+        read_type: verify
+        extract: >-
+          94% is "by a command or by listing the cases"; by command alone 130 of 321, RULE class 34.
+          I had quoted the Answer line's first half only
+        outcome: ok
+      - file: .claude/skills/rvw-pr/SKILL.md
+        section: "Step 2 (prose findings, research § 9.4)"
+        read_type: verify
+        extract: >-
+          A rules file binds every prose finding to a research section, so `.ignore` over all research
+          would hide a binding form; decided (dialog, this log) to split class from visibility and list
+          only sdd/traces/ and sdd/decisions/
+        outcome: ok
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Pre-work index and Detailed checklist, Authority direction amended; comment above the Pre-work index"
+        read_type: verify
+        extract: >-
+          Both presentations skip sdd/rfcs/ (records, not instructions; point-in-time), so Phase 0 amends
+          both; round 1 had me (and the reviewer) name only the Pre-work index row as "Detailed
+          checklist". Round 2: the header comment says a row rename requires updating trace section
+          strings, while the Detailed row calls traces never rewritten
+        outcome: unclear
+      - file: sdd/traces/_schema.yml
+        section: "audience"
+        read_type: verify
+        extract: >-
+          A rule (trace schema, owner of the CHANGELOG-required rule) inside the folder .ignore hides.
+          A scratch probe showed a negation re-includes it for broad searches but hides traces from a
+          folder search; decided (dialog) to move it out in Phase 0, 114 references in 49 files
+          (superseded: round 3 derived 98 in 48 with corpus.py schema_path_references, and round 4
+          added 11 path-built code sites in 5 files that no text search for the path finds)
+        outcome: ok
+      - file: CLAUDE.md
+        section: "Principles, 5"
+        read_type: verify
+        extract: >-
+          Backlog vs history ranks two accounts of what happened, not what binds; D1 now says so
+          rather than counting it among the statements it amends
+        outcome: ok
+      - file: sdd/audits/audit-023-kernel-migration-readiness.md
+        section: "rg derivations (lines 624, 666, 746)"
+        read_type: verify
+        extract: "Repo-root rg derivations in a frozen record: why audits stay out of .ignore"
+        outcome: ok
+      - file: sdd/BACKLOG-DONE.md
+        section: "BK-486"
+        read_type: verify
+        extract: >-
+          Housekeeping dialogs skipped and base-branch events held in .pending/ since 2026-10-23
+          (PR #1175 merged_at): a known part of the October-to-November drop OQ4 had left unnamed
+        outcome: ok
+      - file: scripts/observe_dialogs.py
+        section: "dialogs() and splits()"
+        read_type: verify
+        extract: >-
+          Round 3: RFC-0018's parsing rules (tool_response.answers, the [User dismissed sentinel, one
+          event logged twice) and replayed asked lines. In the committed logs they skip 0 dismissals and
+          0 duplicates, and tool_input equals tool_response in every answered event; per-question labels
+          move 9 answers. The rest of the 455 was mine: my ", " split read every label containing a
+          comma as free text. Whole-answer match first gives 86 of 1,323; distinct tool_use_ids give
+          740 and 57 dialogs for October and November against 818 and 79 asked lines
+        outcome: ok
+      - file: sdd/rfcs/rfc-0018-decision-capture-at-dialog-time.md
+        section: "Parsing rules; the dismissal sentinel"
+        read_type: verify
+        extract: "The answer is read from tool_response.answers; a reader matches the prefix [User dismissed"
+        outcome: ok
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Ripple-check table preamble (prose, gate paragraph, source comment)"
+        read_type: verify
+        extract: >-
+          Round 3: the rename instruction for trace section: strings is in the visible prose and the
+          gate paragraph too, not only the comment (the disagreement is tagged on the round-2 step).
+          Decided (dialog, this log) that the Detailed row's "never rewritten" governs, so Phase 0
+          amends all three
+        outcome: ok
+      - file: sdd/research/token-usage/report.md
+        section: "Answer; 3. Where the units go (instruction files, backlog and links)"
+        read_type: verify
+        extract: >-
+          Round 4: "each account for about 2 to 3%" is per group (2.22, 2.26, 3.09 upper bound; CLAUDE.md
+          2.5% of units), with no total; I had read it as a total
+        outcome: ok
+      - file: sdd/rfcs/rfc-0024-spec-first-reset.md
+        section: "Status (Amended by notes, lines 13 to 40)"
+        read_type: verify
+        extract: >-
+          Six Amended by notes make RFC-0024 the most amended record. corpus.py's Amends-word regex missed
+          them (RFC-0025 to 0028 break the line after "Amends") and counted prose mentions in RFC-0015,
+          0017 and 0020 as amendments; the count now reads only Amends rows and notes
+        outcome: ok
+      - file: sdd/000-process.md
+        section: "Document types (Research row); Attribution inside the intent domain, item 4"
+        read_type: verify
+        extract: >-
+          A research folder linked from a top-level document is its companion, so bk-181-poc,
+          bk-181-s3-spike and bk-484-key-model are not documents (71, not 74). Item 4 ranks a spec over
+          an ADR or RFC inside the rules class; my search wording missed it
+        outcome: ok
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Detailed checklist, Local-machine reference; GitHub PR I/O split (Search local repo code)"
+        read_type: verify
+        extract: >-
+          The gate has a needed hit in a trace only when one leaks, so a hit count passes it vacuously;
+          decided (dialog, this log) to seed a sentinel per query. Grep is the required local search
+          and has no --no-ignore-dot, so (b) covers Grep derivations with an explicit-path remedy
+        outcome: ok
+      - file: sdd/backlog/bk-346-ripple-check-blind-spots.md
+        section: "Instance 5; parity note"
+        read_type: verify
+        extract: >-
+          Round 4: an open item on the ripple-check table Phase 0 edits, missed by my orient search
+          (no term for CLAUDE-REFERENCE, 000-process or the RFC template); verdict added to orient
+        outcome: ok
+      - file: sdd/traces/
+        section: "negative-tagged steps citing sdd/BACKLOG.md and sdd/CLAUDE-REFERENCE.md"
+        read_type: verify
+        extract: >-
+          Round 5: 7.9% and 7.1% against a 6.4% corpus rate, so the trigger's "navigation docs carry the
+          most negative tags" was exposure. 30 of 35 BACKLOG.md tags name the item being worked (stale
+          body), 31 of 33 CLAUDE-REFERENCE.md tags the ripple-check table. Decided (dialog, this log):
+          M1 narrowed to that breakdown, BK-513 retitled to the M2 diagnosis
+        outcome: ok
+      - file: scripts/docs/scan.py
+        section: "_rfc_vocabulary, _rfc_status (spec 047 DOCFRAME-010)"
+        read_type: verify
+        extract: >-
+          RFC status terms are already read from the opening ## Status line and gated by check_sdd_index
+          R3; the vocabulary comes from the template's first line there, read at import. D2's table
+          would have broken both, and the trigger's "status machine-readable for ADRs only" was wrong for
+          the term. D2 keeps the line and tables only Tracked as, Amends, Superseded by
+        outcome: ok
+      - file: sdd/adrs/0014-middleware-path-1-proxy-store-stream-wrappers.md
+        section: "Amended by note, lines 78 to 79"
+        read_type: verify
+        extract: >-
+          The note's record ID wraps to the next line, so my line-bound match read it as a row without a
+          note (27 of 30); reading the ID across the break gives 28 of 30, and a per-file count check now
+          flags any note matched without an ID
+        outcome: ok
+      - file: sdd/rfcs/rfc-0018-decision-capture-at-dialog-time.md
+        section: "D1 (event table; Verbatim, not parsed)"
+        read_type: verify
+        extract: >-
+          Round 6: the answered event holds tool_input and tool_response verbatim by D1, and
+          observe_dialogs dialogs() reads its option labels from there; splits() exists because an asked
+          line can sit in another session's log (BK-510). Decided (dialog, this log): drop compaction,
+          keep decision-find, which falls back to the answered event's questions
+        outcome: ok
+      - file: scripts/docs/check_links.py
+        section: "check_repo_links"
+        read_type: verify
+        extract: >-
+          Every relative link in a tracked .md must resolve, so the schema move breaks the two links in
+          kept records (BACKLOG-DONE.md:3686, research-agent-workflow-substrate.md:24). Decided (dialog):
+          correct both targets as a factual correction; the schema moves to
+          sdd/templates/trace-schema.yml
+        outcome: ok
+      - file: sdd/rfcs/rfc-0005-code-deduplication.md
+        section: "header (**Status:** line)"
+        read_type: verify
+        extract: >-
+          RFC-0005 to 0007 use the older header status line, which _rfc_status reads first; Phase 0
+          converts them so D2's table has one place. The RFC's Superseded by cell duplicated the status
+          line's successor with no check comparing them, so the table keeps Tracked as and Amends only
+          (superseded in round 7: Tracked as is no ADR field, so only an Amends row is added)
+        outcome: ok
+      - file: sdd/templates/adr-template.md
+        section: "status table"
+        read_type: verify
+        extract: >-
+          Round 7: the ADR table's rows are Status, Supersedes, Superseded by, Amends; no ADR has a
+          Tracked as row, so D2 adds only an Amends row to an RFC, in the ADR form so one parser reads both
+        outcome: ok
+      - file: sdd/rfcs/rfc-0018-decision-capture-at-dialog-time.md
+        section: "D3 (answer set; longest label first)"
+        read_type: verify
+        extract: >-
+          A multi-select answer is parsed as whole ", " segments, longest label first, residue being free
+          text. experience.py's split missed a comma label plus another label; no script in scripts/
+          implements D3, so experience.py carries the rule (86 free-text answers under both at this head)
+        outcome: ok
+      - file: sdd/BACKLOG.md
+        section: "How this file works (Item authority); Detail: lines"
+        read_type: verify
+        extract: >-
+          Dossiers stay in sdd/backlog/ after their item closes (ADR-0041), so D1 classes a dossier by
+          register (decided in the dialog). Any BACKLOG.md link over-counted: bk-414 is done and only
+          cited in prose, so the rule reads an open item's Detail: line, giving 72 rules and 38 experience
+        outcome: ok
+      - file: sdd/rfcs/rfc-0018-decision-capture-at-dialog-time.md
+        section: "Status"
+        read_type: verify
+        extract: >-
+          Round 8: six in-place revisions by its own build (step 0, a failure probe, acceptance, step 2's
+          review, BK-486 and its follow-up), none by another record; M2 and D4 now scope themselves to
+          amendments one record makes to another, since an in-place revision holds the clause in force
+        outcome: ok
+      - file: sdd/rfcs/rfc-0016-measure.py
+        section: "_audience_enum"
+        read_type: verify
+        extract: >-
+          Reads sdd/traces/_schema.yml at the working tree by default, so it is code the move edits, not an
+          RFC body; corpus.py now groups an RFC's .py as edited (51 in 27; RFC bodies 7 in 4). The research
+          scripts' literal and escaped-regex forms read history or recorded sessions and stay as written
+        outcome: ok
+      - file: sdd/rfcs/rfc-0032/experience.py
+        section: "traces(): routing_doc_tags"
+        read_type: verify
+        extract: >-
+          My own M1 split counted any item ID in a section as "the item being worked"; comparing with the
+          trace's id, source_items and co_shipped_items gives 27 own and 3 another item of BACKLOG.md's 35
+        outcome: ok
+      - file: sdd/rfcs/rfc-0032-rules-and-experience.md
+        section: "D1 schema paragraph; D4; Open Question 2"
+        read_type: verify
+        extract: >-
+          Round 9, my own misses: OQ2 kept the pre-regroup 9 (now 7 in 4 RFC bodies); the research-script
+          sentence implied four of the 17 kept files hold the literal path (two do, two spell an escaped
+          regex, 19 kept in all); D4's area CLAUDE.md files needed D1's class, now every CLAUDE.md is a rule.
+          The maintainer stopped the loop after this round
+        outcome: ok
+review:
+  # Derived by `hatch run ship-report 1219 --trace-block-only` at head e769646.
+  # Do not hand-edit, except a newly required field per sdd/traces/_schema.yml
+  # section review: RFC-0015 D4 makes this script the only producer.
+  derivation: "hatch run ship-report 1219 --trace-block-only"
+  pr: 1219
+  review_rounds: 11
+  submissions: 9
+  findings: 44
+  by_round:
+    - round: 1
+      findings: 5
+      origin: {original: 5}
+      triage: {must-fix: 5}
+      duration_hours: 0.28
+    - round: 2
+      findings: 6
+      origin: {loop-introduced: 4, original: 2}
+      triage: {must-fix: 6}
+      duration_hours: 0.99
+    - round: 3
+      findings: 6
+      origin: {loop-introduced: 5, original: 1}
+      triage: {must-fix: 6}
+      duration_hours: 11.12
+    - round: 4
+      findings: 9
+      origin: {loop-introduced: 6, original: 3}
+      triage: {must-fix: 9}
+      duration_hours: 397.94
+    - round: 5
+      findings: 3
+      origin: {loop-introduced: 2, original: 1}
+      triage: {must-fix: 3}
+      duration_hours: 0.25
+    - round: 6
+      findings: 5
+      origin: {loop-introduced: 4, original: 1}
+      triage: {must-fix: 5}
+      duration_hours: 3.77
+    - round: 7
+      findings: 3
+      origin: {loop-introduced: 3}
+      triage: {must-fix: 3}
+      duration_hours: 1.15
+    - round: 8
+      findings: 3
+      origin: {loop-introduced: 2, original: 1}
+      triage: {must-fix: 3}
+      duration_hours: 1.6
+    - round: 9
+      findings: 4
+      origin: {loop-introduced: 4}
+      triage: {must-fix: 4}
+      duration_hours: 0.17
+  by_file:
+    - path: "sdd/rfcs/rfc-0032-rules-and-experience.md"
+      findings: 38
+    - path: "sdd/rfcs/rfc-0032/experience.py"
+      findings: 3
+    - path: "sdd/rfcs/rfc-0032/corpus.py"
+      findings: 2
+    - path: "sdd/traces/bk-513-rules-and-experience-rfc.yml"
+      findings: 1
+  untouched_files:
+    - "sdd/BACKLOG.md"
+    - "sdd/decisions/0c67f6d6-139f-5ad4-b0a3-36eba576abb8.jsonl"
+  review_driven_commits:
+    - sha: "1f9d209"
+      subject: "BK-513: address PR #1219 review"
+    - sha: "729916f"
+      subject: "BK-513: address PR #1219 review, round 2"
+    - sha: "4ce8d1f"
+      subject: "BK-513: address PR #1219 review, round 3"
+    - sha: "e96b0c8"
+      subject: "BK-513: address PR #1219 review, round 4"
+    - sha: "19d5179"
+      subject: "BK-513: address PR #1219 review, round 5"
+    - sha: "416e3d2"
+      subject: "BK-513: address PR #1219 review, round 6"
+    - sha: "c7d79e7"
+      subject: "Merge remote-tracking branch 'origin/master' into claude/awesome-mayer-thcbz0"
+    - sha: "52e613d"
+      subject: "BK-513: record the figures-after-merge decision"
+    - sha: "531cf65"
+      subject: "BK-513: address PR #1219 review, round 7"
+    - sha: "abd661a"
+      subject: "BK-513: address PR #1219 review, round 8"
+    - sha: "e769646"
+      subject: "BK-513: address PR #1219 review, round 9"
+  ci: {verdict: PENDING, failed: 0, pending: 2}
