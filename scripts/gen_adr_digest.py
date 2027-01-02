@@ -171,7 +171,8 @@ def status_rows(text: str) -> dict[str, str]:
             continue
         mapped = _TABLE_FIELDS.get(cells[0].lower())
         if mapped is not None:  # skips header ("Field") and separator ("---") rows
-            fields[mapped] = cells[1]
+            # A repeated row adds to the first, so it cannot hide a target.
+            fields[mapped] = f"{fields[mapped]}, {cells[1]}" if mapped in fields else cells[1]
     return fields
 
 

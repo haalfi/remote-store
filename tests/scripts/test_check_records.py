@@ -1,8 +1,8 @@
 """Tests for scripts/check_records.py, the record-status and class-map gate (RFC-0032 D1, D2).
 
 Each failure case is seeded in a small git tree and must name the offending file
-(DRIFT-RULES Rule 2). CI runs the gate itself through ``docs-gate``: an
-``sdd/``-only diff skips every test job.
+(DRIFT-RULES Rule 2). CI runs the gate itself through ``docs-gate``: a diff of
+only audits, research documents or RFCs skips every test job.
 """
 
 from __future__ import annotations
@@ -133,6 +133,14 @@ def test_entry_without_its_document_fails(seed):
     assert message.startswith("sdd/records.yml:")
 
 
+def test_tracked_file_deleted_from_the_working_tree_is_gone(seed):
+    """Before the deletion is staged, git still lists the file and it cannot be read."""
+    root = seed(files={"src/b.py": "", "sdd/new-folder/x.md": ""})
+    for rel in ("sdd/rfcs/rfc-0001-x.md", "sdd/new-folder/x.md"):
+        (root / rel).unlink()
+    assert gate.check(root)[0] == []
+
+
 def test_report_is_the_entry_when_a_folder_has_both_files(seed):
     """One entry covers the folder, so its README needs none."""
     assert gate.check(seed(files={"sdd/research/rep/README.md": "# R\n"}))[0] == []
@@ -145,6 +153,8 @@ def test_report_is_the_entry_when_a_folder_has_both_files(seed):
         ("superseded", "names no successor"),
         ("{status: superseded}", "names no successor"),
         ("{status: superseded, by: sdd/specs/999-gone.md}", "sdd/specs/999-gone.md"),
+        ("{status: superseded, by: sdd/adrs/}", "sdd/adrs/ is not a file"),
+        ("{status: superseded, by: sdd/audits/audit-001-x.md}", "lead back to it"),
         ("{status: current, by: sdd/adrs/0001-a.md}", "only a superseded"),
         ("{state: current}", "None"),
         ("[current]", "['current']"),
@@ -157,7 +167,40 @@ def test_bad_status_value_fails(seed, value, reason):
     assert reason in message
 
 
+def test_successors_that_name_each_other_fail(seed):
+    files = _registry("by: sdd/adrs/0001-a.md", "by: sdd/audits/audit-001-x.md")
+    text = files["sdd/records.yml"].replace(
+        "audit-001-x.md: current", "audit-001-x.md: {status: superseded, by: sdd/research/research-a.md}"
+    )
+    errors, _ = gate.check(seed(files={"sdd/records.yml": text}))
+    assert [e.split(": ")[1] for e in errors] == ["sdd/audits/audit-001-x.md", "sdd/research/research-a.md"]
+
+
+def test_successor_that_is_superseded_itself_passes(seed):
+    files = _registry("audit-001-x.md: current", "audit-001-x.md: {status: superseded, by: sdd/research/research-a.md}")
+    assert gate.check(seed(files=files))[0] == []
+
+
 # --- research folders ---------------------------------------------------------
+
+
+@pytest.mark.parametrize("link", ["[c](zz)", "[c](./zz/x.py)", "[c](<zz/x.py>)", "[c][1]\n\n[1]: zz/x.py"])
+def test_folder_a_top_level_document_links_is_its_companion(seed, link):
+    files = {"sdd/research/zz/x.py": "", "sdd/research/research-a.md": f"[poc](poc/x.py) {link}\n"}
+    assert gate.check(seed(files=files))[0] == []
+
+
+def test_folder_only_a_folder_document_links_fails_and_says_whose_link_counts(seed):
+    files = {"sdd/research/zz/x.py": "", "sdd/research/rep/report.md": "[c](../zz/x.py)\n"}
+    message = _only_error(seed(files=files))
+    assert message.startswith("sdd/research/zz/:")
+    assert "sdd/research/research-*.md" in message
+
+
+def test_entry_whose_folder_became_a_companion_names_the_cause(seed):
+    message = _only_error(seed(files={"sdd/research/research-a.md": "[poc](poc/x.py) [rd](rd/README.md)\n"}))
+    assert "sdd/research/rd/README.md" in message
+    assert "companion" in message
 
 
 def test_research_folder_neither_document_nor_companion_fails(seed):
@@ -170,6 +213,7 @@ def test_research_folder_neither_document_nor_companion_fails(seed):
     [
         ("  gone: sdd/research/research-a.md\n  loose: sdd/research/research-a.md\n", "gone"),
         ("  loose: sdd/research/research-gone.md\n", "sdd/research/research-gone.md"),
+        ("  loose: sdd/research/rep\n", "sdd/research/rep, which is not a file"),
     ],
 )
 def test_companion_entry_that_points_nowhere_fails(seed, new, named):
@@ -197,6 +241,29 @@ def test_amends_target_that_is_no_record_fails(seed, target):
     message = _only_error(seed(files={"sdd/rfcs/rfc-0001-x.md": _record("RFC-0001", target)}))
     assert message.startswith("sdd/rfcs/rfc-0001-x.md:")
     assert target in message
+
+
+def test_rfc_that_amends_itself_fails(seed):
+    message = _only_error(seed(files={"sdd/rfcs/rfc-0001-x.md": _record("RFC-0001", "RFC-0001")}))
+    assert message.startswith("sdd/rfcs/rfc-0001-x.md:")
+
+
+def test_every_amends_row_of_an_rfc_counts(seed):
+    """A second row must not hide the first one's target."""
+    message = _only_error(seed(files={"sdd/rfcs/rfc-0001-x.md": _record("RFC-0001", "RFC-0099 |\n| Amends | —")}))
+    assert "RFC-0099" in message
+
+
+@pytest.mark.parametrize("path", ["sdd/rfcs/rfc-0001-aaa.md", "sdd/adrs/0001-zzz.md"])
+def test_two_records_with_one_number_fail(seed, path):
+    message = _only_error(seed(files={path: _record("Twin", "—")}))
+    assert path in message
+    assert "share" in message
+
+
+@pytest.mark.parametrize("name", ["rfc-0033.md", "rfc-33-x.md", "notes.md"])
+def test_misnamed_rfc_fails(seed, name):
+    assert _only_error(seed(files={f"sdd/rfcs/{name}": _record("RFC", "—")})).startswith(f"sdd/rfcs/{name}:")
 
 
 def test_matching_amends_and_note_report_nothing(seed):
@@ -303,6 +370,7 @@ def test_open_item_wins_when_both_registers_link_a_dossier(seed):
         (REGISTRY + "  sdd/audits/audit-001-x.md: superseded\n", "duplicate key"),
         ("- a\n", "mapping"),
         (REGISTRY.replace("statuses:", "status:"), "statuses"),
+        (REGISTRY.replace("[current, superseded]", "[current, superseded, no]"), "statuses"),
         (REGISTRY.replace("  outside: [src/]\n", ""), "outside"),
         (REGISTRY.replace("outside: [src/]", "outside: src/"), "outside"),
     ],
@@ -311,6 +379,15 @@ def test_malformed_registry_fails_with_one_message(seed, text, reason):
     message = _only_error(seed(files={"sdd/records.yml": text}))
     assert message.startswith("sdd/records.yml:")
     assert reason in message
+
+
+@pytest.mark.parametrize("path", ["sdd/records.yml", "sdd/rfcs/rfc-0001-x.md", "sdd/research/research-a.md"])
+def test_file_that_is_not_utf8_fails_by_name(seed, path):
+    root = seed()
+    (root / path).write_bytes(b"\xff")
+    message = _only_error(root)
+    assert message.startswith(f"{path}:")
+    assert "UTF-8" in message
 
 
 # --- output -------------------------------------------------------------------
@@ -324,9 +401,11 @@ def test_main_prints_reports_and_passes(seed, monkeypatch, capsys):
 
 def test_main_fails_in_ascii(seed, monkeypatch, capsys):
     """The gate prints to a cp1252 console on Windows."""
-    monkeypatch.setattr(gate, "ROOT", seed(files={"sdd/new-folder/x.md": "", "sdd/research/research-b.md": ""}))
+    files = {"sdd/new-folder/x.md": "", "sdd/research/research-b.md": "", "sdd/audits/audit-002-\u65e5.md": ""}
+    monkeypatch.setattr(gate, "ROOT", seed(files=files))
     assert gate.main() == 1
     out = capsys.readouterr().out
     assert "sdd/new-folder/x.md" in out
     assert "sdd/research/research-b.md" in out
+    assert "audit-002-\\u65e5.md" in out
     assert out.isascii()

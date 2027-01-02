@@ -514,7 +514,7 @@ check-changelog-unreleased = "python scripts/check_changelog_unreleased.py {args
 # `docs-src/_path_rules.yml` or the gate itself still runs it.
 check-sdd-index = "python scripts/check_sdd_index.py"
 # RFC-0032 D2. In `lint` and `docs-gate` for the reason `check-sdd-index` records
-# above: its documents are under `sdd/`, which reaches CI through DOCS_PAT alone.
+# above: audits, research documents and RFCs reach CI through DOCS_PAT alone.
 check-records = "python scripts/check_records.py"
 gen-gate-inventory = "python scripts/gen_gate_inventory.py {args}"
 # ID-245. In `lint` for the code path (a gate's docstring declaration lives

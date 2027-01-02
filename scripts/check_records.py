@@ -6,10 +6,13 @@ outside), the status vocabulary, one record per audit and research document, and
 the companion folders no script can derive. This gate fails, naming the file, on:
 
 1. an audit or research document without an entry, or an entry without its document;
-2. a status outside the vocabulary, or ``superseded`` without an existing successor;
+2. a status outside the vocabulary, or ``superseded`` without a successor file, or
+   with successors that lead back to the document itself;
 3. a research folder that is neither a document nor a companion;
-4. an RFC without an ``Amends`` row, or an ``Amends`` target that is no RFC or ADR;
-5. a tracked path no class covers.
+4. an RFC not named ``rfc-NNNN-<slug>.md`` or without an ``Amends`` row, an
+   ``Amends`` target that is no other RFC or ADR, or a number two records share;
+5. a tracked path no class covers;
+6. a file it reads that is not UTF-8.
 
 It reports, without failing, an ``Amended by`` note no ``Amends`` row backs and an
 ``Amends`` target that carries no note: on an ADR, closing the gap edits an accepted
@@ -39,7 +42,8 @@ Bounds
 ------
 * That a status is true is not checked: ``current`` claims only that nobody recorded
   a successor.
-* A file named outside ``audit-*.md`` or ``research-*.md`` is not seen as a document.
+* In ``sdd/audits/`` and ``sdd/research/``, a file named outside ``audit-*.md`` or
+  ``research-*.md`` is not seen as a document.
 * An amendment stated only in an RFC's prose is seen only if the amended record
   carries a note. A note is seen only when the ID follows ``Amended by`` directly,
   in the italic form ADRs use or at a line start as RFCs do.
@@ -48,7 +52,8 @@ Bounds
 * Documents are read from the working tree, new files included; classes only for
   tracked paths, so a scratch file in one checkout does not fail.
 * CI runs neither job on a diff of only new root files or folders, which no pattern
-  in ``ci.yml`` matches. Locally ``lint`` and the pre-commit hook still fail on it.
+  in ``ci.yml`` matches, and the pre-commit hook skips lint on it. Only a ``lint`` or
+  ``docs-gate`` run by hand fails.
 
 Drift-gate::
 
@@ -91,6 +96,9 @@ SUPERSEDED = "superseded"
 
 _AUDIT_RE = re.compile(r"sdd/audits/audit-[^/]+\.md")
 _RESEARCH_RE = re.compile(r"sdd/research/research-[^/]+\.md")
+# A link from a top-level document into a folder beside it, inline or by reference; a file's name does no harm.
+_LINK_RE = re.compile(r"(?:\]\(|^\[[^\]]+\]:\s*)<?(?:\./)?([^/)\s#>]+)", re.M)
+_RFC_RE = re.compile(r"sdd/rfcs/[^/]+\.md")
 _RECORD_RE = re.compile(r"sdd/(?:rfcs/rfc-|adrs/)(\d{4})-[^/]+\.md")
 _RECORD_ID = r"(?:RFC|ADR)-\d{4}"
 # `\s+` lets the ID wrap onto the next line, as ADR-0014's note does.
@@ -107,8 +115,15 @@ class Registry:
     records: dict[str, object]
 
 
+class UnreadableError(Exception):
+    """A file the gate reads is not UTF-8; the message names it."""
+
+
 def _read(root: Path, rel: str) -> str:
-    return (root / rel).read_text(encoding="utf-8")
+    try:
+        return (root / rel).read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise UnreadableError(f"{rel}: not UTF-8: {exc.reason} at byte {exc.start}") from exc
 
 
 def _tracked(root: Path) -> list[str]:
@@ -123,13 +138,14 @@ def load_registry(root: Path) -> tuple[Registry | None, list[str]]:
     try:
         data = load_strict_yaml(_read(root, REGISTRY))
     except yaml.YAMLError as exc:
-        reason = " ".join(str(exc).split()).encode("ascii", "replace").decode()
-        return None, [f"{REGISTRY}: not readable: {reason}"]
+        return None, [f"{REGISTRY}: not readable: {' '.join(str(exc).split())}"]
     if not isinstance(data, dict):
         return None, [f"{REGISTRY}: must be a mapping"]
     for section, shape in (("classes", dict), ("statuses", list), ("companions", dict), ("records", dict)):
         if not isinstance(data.get(section), shape):
             return None, [f"{REGISTRY}: section '{section}' is missing or not a {shape.__name__}"]
+    if not all(isinstance(s, str) for s in data["statuses"]):
+        return None, [f"{REGISTRY}: 'statuses' must hold strings only"]
     classes = data["classes"]
     if set(classes) != set(CLASSES) or not all(
         isinstance(v, list) and all(isinstance(e, str) for e in v) for v in classes.values()
@@ -146,7 +162,7 @@ def research_folders(root: Path, files: list[str]) -> tuple[list[str], list[str]
     linked = set()
     for doc in files:
         if _RESEARCH_RE.fullmatch(doc):
-            linked |= set(re.findall(r"\]\((?:\./)?([^/)\s]+)/", _read(root, doc)))
+            linked |= set(_LINK_RE.findall(_read(root, doc)))
     documents, companions, others = [], [], []
     for folder in sorted({p.split("/")[2] for p in files if p.startswith("sdd/research/") and p.count("/") > 2}):
         report, readme = f"sdd/research/{folder}/report.md", f"sdd/research/{folder}/README.md"
@@ -161,18 +177,26 @@ def research_folders(root: Path, files: list[str]) -> tuple[list[str], list[str]
     return documents, companions, others
 
 
-def _status_problem(value: object, statuses: list[str], known: set[str]) -> str | None:
-    """Say what is wrong with one ``records`` value, or None."""
-    status, successor = value, None
-    if isinstance(value, dict):
-        status, successor = value.get("status"), value.get("by")
-    if status not in statuses:
-        return f"status {status!r} is not one of {', '.join(statuses)}"
+def _successor(value: object) -> str | None:
+    return str(value["by"]) if isinstance(value, dict) and value.get("by") else None
+
+
+def _status_problem(path: str, registry: Registry, known: set[str]) -> str | None:
+    """Say what is wrong with one ``records`` entry, or None."""
+    value = registry.records[path]
+    status, successor = value.get("status") if isinstance(value, dict) else value, _successor(value)
+    if status not in registry.statuses:
+        return f"status {status!r} is not one of {', '.join(registry.statuses)}"
     if status != SUPERSEDED:
         return f"only a {SUPERSEDED} entry takes 'by'" if successor else None
     if not successor:
-        return f"{SUPERSEDED} names no successor; write {{status: {SUPERSEDED}, by: <path>}}"
-    return None if str(successor) in known else f"successor {successor} does not exist"
+        return f"{SUPERSEDED} names no successor; write {{status: {SUPERSEDED}, by: <file>}}"
+    if successor not in known:
+        return f"successor {successor} is not a file of this repo"
+    seen = {successor}
+    while (step := _successor(registry.records.get(successor))) and step not in seen:
+        seen.add(successor := step)
+    return f"its successors lead back to it: {', '.join(sorted(seen))}" if path in seen else None
 
 
 def check_documents(root: Path, registry: Registry, files: list[str]) -> list[str]:
@@ -181,22 +205,25 @@ def check_documents(root: Path, registry: Registry, files: list[str]) -> list[st
     folder_docs, _, others = research_folders(root, files)
     documents = {p for p in files if _AUDIT_RE.fullmatch(p) or _RESEARCH_RE.fullmatch(p)} | set(folder_docs)
     errors = [f"{p}: no entry under 'records' in {REGISTRY}" for p in sorted(documents - set(registry.records))]
-    for path, value in registry.records.items():
+    for path in registry.records:
         if path not in documents:
-            errors.append(f"{REGISTRY}: entry {path} is not an existing audit or research document")
-        elif problem := _status_problem(value, registry.statuses, known):
+            reason = (
+                "its folder is a companion: a top-level document links into it" if path in known else "no such file"
+            )
+            errors.append(f"{REGISTRY}: entry {path} is no audit or research document: {reason}")
+        elif problem := _status_problem(path, registry, known):
             errors.append(f"{REGISTRY}: {path}: {problem}")
     for folder in others:
         if folder not in registry.companions:
             errors.append(
                 f"sdd/research/{folder}/: neither a document (report.md or README.md) nor a companion "
-                f"(linked by a research document, or named under 'companions' in {REGISTRY})"
+                f"(linked by a sdd/research/research-*.md, or named under 'companions' in {REGISTRY})"
             )
     for folder, serves in registry.companions.items():
         if not any(p.startswith(f"sdd/research/{folder}/") for p in files):
             errors.append(f"{REGISTRY}: companion {folder} is not a folder of sdd/research/")
         elif str(serves) not in known:
-            errors.append(f"{REGISTRY}: companion {folder} serves {serves}, which does not exist")
+            errors.append(f"{REGISTRY}: companion {folder} serves {serves}, which is not a file of this repo")
     return errors
 
 
@@ -205,11 +232,16 @@ def check_documents(root: Path, registry: Registry, files: list[str]) -> list[st
 
 def check_amends(root: Path, files: list[str]) -> tuple[list[str], list[str]]:
     """Case 4, and the reports comparing ``Amends`` rows with ``Amended by`` notes."""
-    paths = {}
+    paths: dict[str, str] = {}
+    errors: list[str] = []
     for p in files:
         if m := _RECORD_RE.fullmatch(p):
-            paths[("RFC-" if p.startswith("sdd/rfcs/") else "ADR-") + m.group(1)] = p
-    errors: list[str] = []
+            record = ("RFC-" if p.startswith("sdd/rfcs/") else "ADR-") + m.group(1)
+            if record in paths:
+                errors.append(f"{p}: {paths[record]} and this file share the ID {record}")
+            paths[record] = p
+        elif _RFC_RE.fullmatch(p):
+            errors.append(f"{p}: an RFC is named rfc-NNNN-<slug>.md")
     rows: set[tuple[str, str]] = set()
     notes: set[tuple[str, str]] = set()
     for record, path in sorted(paths.items()):
@@ -220,10 +252,10 @@ def check_amends(root: Path, files: list[str]) -> tuple[list[str], list[str]]:
         if rfc and not cell:
             errors.append(f"{path}: no '| Amends | ... |' row in the ## Status section (IDs, or an em dash for none)")
         for target in split_links(cell):
-            if target in paths:
+            if target in paths and target != record:
                 rows.add((record, target))
             elif rfc:
-                errors.append(f"{path}: Amends target '{target}' is not the ID of an existing RFC or ADR")
+                errors.append(f"{path}: Amends target '{target}' is not the ID of another existing RFC or ADR")
     reports = [f"{paths[t]}: no 'Amended by' note for {a}, whose Amends row names it" for a, t in sorted(rows - notes)]
     reports += [
         f"{paths[t]}: notes an amendment by {a}, whose Amends row does not name it" for a, t in sorted(notes - rows)
@@ -286,21 +318,22 @@ def check_classes(root: Path, registry: Registry) -> list[str]:
 
 def check(root: Path) -> tuple[list[str], list[str]]:
     """Return (errors, reports) for the repo at *root*."""
-    registry, errors = load_registry(root)
-    if registry is None:
-        return errors, []
-    files = [p for p in listed_files(root) if (root / p).is_file()]
-    amend_errors, reports = check_amends(root, files)
-    return check_documents(root, registry, files) + amend_errors + check_classes(root, registry), reports
+    try:
+        registry, errors = load_registry(root)
+        if registry is None:
+            return errors, []
+        files = [p for p in listed_files(root) if (root / p).is_file()]
+        amend_errors, reports = check_amends(root, files)
+        return check_documents(root, registry, files) + amend_errors + check_classes(root, registry), reports
+    except UnreadableError as exc:
+        return [str(exc)], []
 
 
 def main() -> int:
-    """Print reports and errors; return 1 when there is an error."""
+    """Print reports and errors, escaped to ASCII for a cp1252 console; return 1 when there is an error."""
     errors, reports = check(ROOT)
-    for report in reports:
-        print(f"REPORT {report}")
-    for error in errors:
-        print(f"ERROR {error}")
+    for line in [f"REPORT {r}" for r in reports] + [f"ERROR {e}" for e in errors]:
+        print(line.encode("ascii", "backslashreplace").decode())
     if errors:
         print(f"\ncheck_records: {len(errors)} error(s).")
         return 1

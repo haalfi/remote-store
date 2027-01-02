@@ -357,16 +357,18 @@ in prose, and `bk-456-split` BK-456's dossier.
 
 **One lint, `scripts/check_records.py`, reads the registry and every `Amends`
 row, and the registry or the amending record is the side that governs.** It runs
-in `lint` and in `docs-gate`, because a diff of `sdd/` alone skips every test job
+in `lint` and in `docs-gate`, because a diff of these documents alone skips every test job
 (`check_sdd_index.py` states why). It fails, naming the file, on:
 
 - an audit or research document without an entry, or an entry without its document;
-- a value outside the vocabulary, or a `superseded` entry whose successor does
-  not exist;
+- a value outside the vocabulary, or a `superseded` entry whose successor is not
+  a file or leads back to it;
 - a research subfolder that is neither a document nor a companion;
-- an RFC without an `Amends` row, or an `Amends` target that does not exist;
+- a misnamed RFC or one without an `Amends` row, an `Amends` target that is no
+  other record, or two records with one number;
 - a tracked path the map leaves unclassed. A `CLAUDE.md` under a folder `.ignore`
-  lists (D4) is checked from when `.ignore` ships.
+  lists (D4) is checked from when `.ignore` ships;
+- a file it reads that is not UTF-8.
 
 RFC status stays R3's: the lint reads an RFC's table and leaves its status term
 to the check that owns it. No `Amended by` field is added: a reader that needs it

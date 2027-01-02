@@ -60,12 +60,12 @@ classes:
     - tests/
 
 # An entry is superseded only where the document or its successor says so in writing:
-#   <path>: {status: superseded, by: <path of the successor>}
+#   <path>: {status: superseded, by: <file that replaces it>}
 # Every other entry is current, which claims no more than that no record replaces it.
 # Where a document's own Status line differs, this file governs: that line is frozen with the document.
 statuses: [current, superseded]
 
-# Folders of sdd/research/ that hold no document and that no research document links, with what each serves.
+# Folders of sdd/research/ that hold no document and that no research-*.md links, with the file each serves.
 companions:
   bk-456-split: sdd/backlog/bk-456-split-spec-003.md
   tla-poc: sdd/research/research-id-147b-tla-poc.md
