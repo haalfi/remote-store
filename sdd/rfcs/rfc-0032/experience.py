@@ -18,9 +18,10 @@ Run from the repo root: ``hatch run python sdd/rfcs/rfc-0032/experience.py``
   steps, the baseline a per-file rate is read against (the source report:
   a high count on a file every trace opens is exposure, not failure rate).
   ``routing_doc_tags``: per routing document, its negative tags over its
-  citing steps, split by what the step's ``section`` names: a backlog item ID
-  (on ``BACKLOG.md``, a tag on the body of the item being worked, not on the
-  index that routed to it), else the ripple-check table ("ripple" or
+  citing steps, split by what the step's ``section`` names: an item the trace
+  works (an ID in its ``id``, ``source_items`` or ``co_shipped_items``),
+  another item ID (on ``BACKLOG.md`` either is a tag on an item's body, not on
+  the index that routed to it), else the ripple-check table ("ripple" or
   "pre-work", any case), else other.
 * ``decision_logs``: tracked ``sdd/decisions/*.jsonl`` files and bytes;
   ``decision_events``: lines by ``event``.

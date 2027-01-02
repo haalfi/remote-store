@@ -190,7 +190,7 @@ phases:
           which an .ignore leaves reachable
         outcome: ok
   - id: review_fix
-    name: PR #1219 fix passes (rounds 1 to 8; every finding verified before fixing)
+    name: PR #1219 fix passes (rounds 1 to 9; every finding verified before fixing)
     steps:
       - file: sdd/adrs/0033-ship-convergence-driven-review.md
         section: "Decision (Amended by notes, lines 75 to 115)"
@@ -414,4 +414,13 @@ phases:
         extract: >-
           My own M1 split counted any item ID in a section as "the item being worked"; comparing with the
           trace's id, source_items and co_shipped_items gives 27 own and 3 another item of BACKLOG.md's 35
+        outcome: ok
+      - file: sdd/rfcs/rfc-0032-rules-and-experience.md
+        section: "D1 schema paragraph; D4; Open Question 2"
+        read_type: verify
+        extract: >-
+          Round 9, my own misses: OQ2 kept the pre-regroup 9 (now 7 in 4 RFC bodies); the research-script
+          sentence implied four of the 17 kept files hold the literal path (two do, two spell an escaped
+          regex, 19 kept in all); D4's area CLAUDE.md files needed D1's class, now every CLAUDE.md is a rule.
+          The maintainer stopped the loop after this round
         outcome: ok

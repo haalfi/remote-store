@@ -143,7 +143,7 @@ with one derived exception: a dossier follows its item's register.
 
 | Class | Paths | Read how | In `.ignore` |
 | --- | --- | --- | --- |
-| Rules | `sdd/specs/`, `sdd/adrs/`, `sdd/rfcs/`, `sdd/observe/`, `sdd/formal/`, `sdd/*.md` except `BACKLOG-DONE.md`, the `sdd/backlog/` dossiers of open items, `sdd/templates/`, `sdd/process-budget.json`, `sdd/records.yml` (D2), `CLAUDE.md`, `CONTRIBUTING.md`, `FEATURES.md`, `CHANGELOG.md`, `.claude/`, `.github/PULL_REQUEST_TEMPLATE.md`, the trace schema | Exact: by ID, by generated view (D3, D4), by default search | — |
+| Rules | `sdd/specs/`, `sdd/adrs/`, `sdd/rfcs/`, `sdd/observe/`, `sdd/formal/`, `sdd/*.md` except `BACKLOG-DONE.md`, the `sdd/backlog/` dossiers of open items, `sdd/templates/`, `sdd/process-budget.json`, `sdd/records.yml` (D2), every `CLAUDE.md` (D4), `CONTRIBUTING.md`, `FEATURES.md`, `CHANGELOG.md`, `.claude/`, `.github/PULL_REQUEST_TEMPLATE.md`, the trace schema | Exact: by ID, by generated view (D3, D4), by default search | — |
 | Experience | `sdd/traces/` except the trace schema, `sdd/decisions/` | By lookup (D6), by explicit path, later by search (D7) | Yes |
 | Experience | `sdd/research/`, `sdd/audits/`, `sdd/BACKLOG-DONE.md`, the `sdd/backlog/` dossiers of done items, `DEVELOPMENT_STORY.md` | By default search, by explicit path, later by search (D7) | — |
 
@@ -198,12 +198,13 @@ revision before the move. It also edits 11 code sites in 5 files that build the
 path from parts, such as `TRACES_DIR / "_schema.yml"` in
 `scripts/check_traces.py`, which no text search for the path finds and which
 fail first [corpus: schema_path_code_sites]. Another 40 in 17 files sit in
-records the process keeps as written (research, the done register). Four
-are research scripts in `research/token-usage/`, two of them spelling the
-path as an escaped regex no literal count finds (a Grep for
-`traces/_schema\.yml`); they read git history at fixed dates or classify
-recorded sessions, where the old path is the right one, so they stay as
-written. Two lines among them carry a Markdown link to it, which `scripts/docs/check_links.py` (and
+records the process keeps as written (research, the done register). Two of
+those 17 are research scripts in `research/token-usage/`, `surface.py` and
+`workitems.py`; two more there, `tokkit.py` and `trace_corpus.py`, spell the
+path as an escaped regex the literal count does not see (a Grep for
+`traces/_schema\.yml`), so 19 kept files name it in all. The four scripts
+read git history at fixed dates or classify recorded sessions, where the old
+path is the right one, so they stay as written. Two lines in the kept records carry a Markdown link to it, which `scripts/docs/check_links.py` (and
 `check_docs_framework.py` G-05) fails once their target is gone
 [corpus: schema_path_links]. Their targets are corrected as a factual
 correction, the one edit [`000-process.md` § Document types](../000-process.md#document-types)
@@ -357,7 +358,10 @@ immutability, [`000-process.md` Rule 4](../000-process.md#rules)). The
 `/ship` paragraph of `CLAUDE.md` then points at the view instead of asking
 each reader to walk the chain. With the view in place, `CLAUDE.md` is cut to its invariants, and
 procedure that binds one area moves into a `CLAUDE.md` in that area's
-directory.
+directory. D1 classes a `CLAUDE.md` as a rule wherever it sits, inside a path
+the map leaves outside included (only the root one exists today, a Glob for
+`**/CLAUDE.md`), and none goes under a folder `.ignore` lists, where a broad
+search would skip it.
 
 ### D5. A rule found twice becomes a check, and a raise names its offset
 
@@ -503,7 +507,7 @@ PR.**
 2. **The body of an accepted RFC.** Is it a rule in itself, or only through
    the specs and ADRs it produced and D4's view? Phase 0, because the three
    statements D1 finds classing `sdd/rfcs/` as records are amended to its
-   answer, and the move's 9 references in RFCs follow it.
+   answer, and the move's 7 references in 4 RFC bodies follow it.
 3. **`sdd/observe/`.** Classed as rules here, because records feed specs and
    the ground register binds. Its records also read as experience; Phase 0
    confirms or splits the path.

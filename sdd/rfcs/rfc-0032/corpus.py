@@ -95,6 +95,7 @@ RULES = (
     ".claude/", ".github/PULL_REQUEST_TEMPLATE.md",
 )  # fmt: skip
 # sdd/records.yml (RULES) and .ignore (OUTSIDE) are Phase 0's and classed before they exist.
+# D1 makes every CLAUDE.md a rule wherever it sits (D4); only the root one exists, so RULES names it.
 EXPERIENCE = ("sdd/traces/", "sdd/decisions/", "sdd/research/", "sdd/audits/", "sdd/BACKLOG-DONE.md",
               "DEVELOPMENT_STORY.md")  # fmt: skip
 OUTSIDE = (
