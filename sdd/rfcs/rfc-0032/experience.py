@@ -14,6 +14,14 @@ Run from the repo root: ``hatch run python sdd/rfcs/rfc-0032/experience.py``
 * ``trace_steps_reading_traces``: steps whose ``file`` is under
   ``sdd/traces/`` (the schema excluded); ``trace_steps_reading_decisions``
   likewise for ``sdd/decisions/``.
+* ``negative_tag_rate``: steps tagged ``misleading`` or ``unclear`` over all
+  steps, the baseline a per-file rate is read against (the source report:
+  a high count on a file every trace opens is exposure, not failure rate).
+  ``routing_doc_tags``: per routing document, its negative tags over its
+  citing steps, split by what the step's ``section`` names: a backlog item ID
+  (on ``BACKLOG.md``, a tag on the body of the item being worked, not on the
+  index that routed to it), else the ripple-check table ("ripple" or
+  "pre-work", any case), else other.
 * ``decision_logs``: tracked ``sdd/decisions/*.jsonl`` files and bytes;
   ``decision_events``: lines by ``event``.
 * ``answered_questions``: answers under RFC-0018's parsing rules, as
@@ -40,6 +48,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 from collections import Counter
 from pathlib import Path
@@ -59,12 +68,19 @@ def listed(pattern: str) -> list[str]:
     return sorted(p for p in paths if p not in SELF and "/" not in p[len(os.path.dirname(pattern)) + 1 :])
 
 
+NEGATIVE = ("misleading", "unclear")
+ROUTING_DOCS = ("sdd/BACKLOG.md", "sdd/CLAUDE-REFERENCE.md")
+ITEM_ID = re.compile(r"\b(?:BK|BUG|ID|AF|BL)-\d+[a-z]?\b")  # backlog prefixes, as sdd/BACKLOG.md defines them
+RIPPLE = re.compile(r"(?i)ripple|pre-work")  # the table's name or its first presentation
+
+
 def traces() -> None:
     files = listed("sdd/traces/[!_]*.yml")
     n_words = n_bytes = steps = 0
     outcomes: Counter[str] = Counter()
     fill: Counter[str] = Counter()
     reads: Counter[str] = Counter()
+    routing = {doc: Counter() for doc in ROUTING_DOCS}
     for path in files:
         text = Path(path).read_text(encoding="utf-8")
         n_words += len(text.split())
@@ -78,6 +94,12 @@ def traces() -> None:
                 steps += 1
                 outcomes[str(step.get("outcome", "(none)"))] += 1
                 target = str(step.get("file", ""))
+                if target in routing:
+                    routing[target]["reads"] += 1
+                    if step.get("outcome") in NEGATIVE:
+                        section = str(step.get("section", ""))
+                        kind = "item" if ITEM_ID.search(section) else "ripple" if RIPPLE.search(section) else "other"
+                        routing[target][kind] += 1
                 if target.startswith("sdd/traces/") and not target.startswith("sdd/traces/_"):
                     reads["traces"] += 1
                 elif target.startswith("sdd/decisions/"):
@@ -88,6 +110,14 @@ def traces() -> None:
     print("trace_field_fill: " + ", ".join(f"{k} {fill[k]} of {len(files)}" for k in ("orient", "decisions", "review")))
     print(f"trace_steps_reading_traces: {reads['traces']}")
     print(f"trace_steps_reading_decisions: {reads['decisions']}")
+    negative = sum(outcomes[k] for k in NEGATIVE)
+    print(f"negative_tag_rate: {negative} of {steps} steps, {negative / steps:.1%}")
+    for doc, c in routing.items():
+        n = c["item"] + c["ripple"] + c["other"]
+        print(
+            f"routing_doc_tags: {doc} {n} of {c['reads']} reads, {n / c['reads']:.1%}; section names "
+            f"a backlog item {c['item']}, the ripple-check table {c['ripple']}, other {c['other']}"
+        )
 
 
 DISMISSED = "[User dismissed"  # RFC-0018's dismissal sentinel, as observe_dialogs._DISMISSED

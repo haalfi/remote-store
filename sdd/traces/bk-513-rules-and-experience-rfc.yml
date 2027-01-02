@@ -1,5 +1,5 @@
 id: BK-513
-title: "An agent cannot tell which records bind, so it routes through the files traces tag as most misleading"
+title: "An agent cannot tell which records bind, and assembles the rule in force by hand"
 trigger: >-
   The maintainer asked how Claude agents should work in a repo whose intent, constraints, decisions,
   specs, RFCs, audits, research, skills, traces and decision logs had grown to a large knowledge base,
@@ -186,7 +186,7 @@ phases:
           which an .ignore leaves reachable
         outcome: ok
   - id: review_fix
-    name: PR #1219 fix passes (rounds 1 to 4; every finding verified before fixing)
+    name: PR #1219 fix passes (rounds 1 to 5; every finding verified before fixing)
     steps:
       - file: sdd/adrs/0033-ship-convergence-driven-review.md
         section: "Decision (Amended by notes, lines 75 to 115)"
@@ -311,4 +311,30 @@ phases:
         extract: >-
           Round 4: an open item on the ripple-check table Phase 0 edits, missed by my orient search
           (no term for CLAUDE-REFERENCE, 000-process or the RFC template); verdict added to orient
+        outcome: ok
+      - file: sdd/traces/
+        section: "negative-tagged steps citing sdd/BACKLOG.md and sdd/CLAUDE-REFERENCE.md"
+        read_type: verify
+        extract: >-
+          Round 5: 7.9% and 7.1% against a 6.4% corpus rate, so the trigger's "navigation docs carry the
+          most negative tags" was exposure. 30 of 35 BACKLOG.md tags name the item being worked (stale
+          body), 31 of 33 CLAUDE-REFERENCE.md tags the ripple-check table. Decided (dialog, this log):
+          M1 narrowed to that breakdown, BK-513 retitled to the M2 diagnosis
+        outcome: ok
+      - file: scripts/docs/scan.py
+        section: "_rfc_vocabulary, _rfc_status (spec 047 DOCFRAME-010)"
+        read_type: verify
+        extract: >-
+          RFC status terms are already read from the opening ## Status line and gated by check_sdd_index
+          R3; the vocabulary comes from the template's first line there, read at import. D2's table
+          would have broken both, and the trigger's "status machine-readable for ADRs only" was wrong for
+          the term. D2 keeps the line and tables only Tracked as, Amends, Superseded by
+        outcome: ok
+      - file: sdd/adrs/0014-middleware-path-1-proxy-store-stream-wrappers.md
+        section: "Amended by note, lines 78 to 79"
+        read_type: verify
+        extract: >-
+          The note's record ID wraps to the next line, so my line-bound match read it as a row without a
+          note (27 of 30); reading the ID across the break gives 28 of 30, and a per-file count check now
+          flags any note matched without an ID
         outcome: ok

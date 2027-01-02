@@ -26,8 +26,10 @@ reads the files ``git ls-files`` lists, so an untracked file in the checkout
   undecided.
 * ``amendment_edges``: (amending, amended) pairs from the structured sources
   only, so prose that mentions an amendment is not one: an ADR's ``Amends``
-  status row, the record an ADR's ``*Amended by`` note names first, and the
-  record an RFC Status line opening ``Amended by [`` names first.
+  status row, and the record named right after an ADR's ``*Amended by`` (the
+  ID may wrap to the next line) or an RFC Status line's ``Amended by [``.
+  ``notes_without_id``: files where a note matched without that ID, ``none``
+  when every note was read.
   ``amending_records``: the records on the amending side; ``most_amended``:
   records by count of distinct amenders; ``rows_without_note``: ``Amends``
   rows whose target carries no note naming the amender.
@@ -201,8 +203,11 @@ def status() -> None:
 
 def amendments() -> None:
     record_id = r"(?:RFC|ADR)-\d{4}"
-    note = re.compile(r"\*Amended by\b[^\n]*|^Amended by \[[^\n]*", re.M)
+    # The ID follows "Amended by" directly, possibly on the next line (ADR-0014 wraps it).
+    note = re.compile(rf"\*Amended by\s+\[?({record_id})|^Amended by \[({record_id})", re.M)
+    count = re.compile(r"\*Amended by\b|^Amended by \[", re.M)
     rows, noted = set(), set()
+    without_id = []
     for path in tracked("sdd/rfcs/rfc-*.md") + tracked("sdd/adrs/0*.md"):
         base = os.path.basename(path)
         me = ("RFC-" + base[4:8]) if base.startswith("rfc-") else ("ADR-" + base[:4])
@@ -210,10 +215,10 @@ def amendments() -> None:
         row = re.search(r"^\|\s*Amends\s*\|([^|\n]*)\|", text, re.M)
         if row and me.startswith("ADR"):
             rows |= {(me, t) for t in re.findall(record_id, row.group(1))}
-        for m in note.finditer(text):
-            named = [t for t in re.findall(record_id, m.group(0)) if t != me]
-            if named:
-                noted.add((named[0], me))
+        found = [m.group(1) or m.group(2) for m in note.finditer(text)]
+        noted |= {(a, me) for a in found if a != me}
+        if len(found) != len(count.findall(text)):
+            without_id.append(path)
     edges = rows | noted
     targets = Counter(t for _, t in edges)
     amending = sorted({a for a, _ in edges})
@@ -223,8 +228,8 @@ def amendments() -> None:
     ranked = sorted(targets.items(), key=lambda kv: (-kv[1], kv[0]))  # ties by ID: set order varies per run
     print("most_amended: " + ", ".join(f"{k} {v}" for k, v in ranked[:6]))
     print(f"rows_without_note: {sorted(rows - noted)}")
+    print(f"notes_without_id: {without_id or 'none'}")
     notes: Counter[str] = Counter()
-    count = re.compile(r"\*Amended by\b|^Amended by \[", re.M)
     for kind, pattern in (("ADRs", "sdd/adrs/0*.md"), ("RFCs", "sdd/rfcs/rfc-*.md")):
         for path in tracked(pattern):
             n = len(count.findall(read(path)))
