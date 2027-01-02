@@ -385,6 +385,44 @@ review_rounds: 6
 #      MCP actions_run_trigger tool dispatched fine. The skill's "GitHub reads
 #      via gh" holds for issues, runs and jobs, not for logs or dispatch; the
 #      skill now records both routes beside its artifact-host note.
+#
+# Operational firing (2027-01-02, run 52349143107 -> rolling issue #1221).
+# All fourteen extras drifted, all fourteen newest-lane smokes green, all
+# fourteen refreshed by reconstruction from the issue body. 110 rows, counted
+# from the reconstruction script's per-row output; it checked each row's
+# Baseline cell against the committed lock before applying it, and
+# `git diff --numstat infra/drift-locks` sums to 124 insertions, which is those
+# 110 rows plus 14 `# captured:` lines. Majors accepted on sign-off: pyarrow
+# 25->27, multidict 6->7, cryptography 50->51, protobuf 6->7, filelock 3->4,
+# docstring-parser 0.18.0->1.0.0a1. No harness fix was needed.
+#  38. The body's _known_ marking is true on the run's date, not on the day it
+#      is read. The run was 2026-12-28, all six floor rows in KNOWN-FINDINGS.md
+#      carry `Review by` 2026-12-31, and triage was 2027-01-02. So the body
+#      said "known" about six rows that had already stopped silencing, and the
+#      skill's step 3 keys its expired-row handling on the body printing
+#      "review date passed", which a body rendered before the date cannot.
+#      Found by reading the register's dates against today rather than the
+#      body. Consequence: this refresh cannot close the issue, because the next
+#      scheduled run reports all six as new. The maintainer chose to leave the
+#      rows expired rather than extend them.
+#  39. Two of those rows' rationales no longer match what the run prints. The
+#      `[azure]` row quotes `cannot import name 'Mapping' from 'collections'`;
+#      the body's `[azure]` excerpt ends in `AttributeError: module 'asyncio'
+#      has no attribute 'coroutine'`, raised from `async_timeout`. The `[s3]`
+#      row says 16 errors; the body's pytest summary line reads `12 errors`.
+#      Neither row was edited here: re-reading them is what the expiry asks
+#      for, and it belongs to the owning items.
+#  40. `[graph]` was refreshed on evidence its own smoke does not supply, as in
+#      #32 (BUG-250 is still open). Probed by diffing `sys.modules` around the
+#      import of the smoke target, in the local env rather than on the run's
+#      pins: of the eleven drifted packages it loads httpx and idna and none of
+#      anyio, certifi, charset-normalizer, cryptography, msal, platformdirs,
+#      pycparser, pyjwt, urllib3. Cross-extra smokes on identical pins cover
+#      cryptography and pycparser (`[sftp]`), certifi, charset-normalizer and
+#      urllib3 (`[requests]`) and platformdirs (`[dagster]`). msal 1.40.0,
+#      pyjwt 2.15.1 and anyio 4.16.0 were accepted with no smoke shown to load
+#      them; the maintainer signed that off knowing of msal and pyjwt, and
+#      anyio was found by the probe afterwards.
 
 discovery_followups:
   - BUG-232  # [s3-pyarrow] / [bench] float past the pyarrow<25 ceiling
@@ -402,6 +440,9 @@ surprising_ripples:
   - tests/scripts/test_drift_smoke_map.py
   - tests/ext/test_dagster.py  # operational firing #26: pyarrow-hardimport smoke gap
   - .claude/skills/drift/SKILL.md  # PR #998 review: the runbook prescribed the single-leg re-run BUG-282 diagnoses
+
+decisions:
+  - sdd/decisions/d925c6ba-2bd5-4ec4-8554-0217356d60ba.jsonl  # operational firing 2027-01-02: refresh set, expired floor rows
 
 phases:
   - id: orient

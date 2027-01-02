@@ -1,13 +1,13 @@
 # extra: sftp
 # python: 3.13
-# captured: 2026-09-07
+# captured: 2027-01-02
 # Regenerate with: hatch run drift-check refresh-baseline sftp
 
-bcrypt==5.0.0
+bcrypt==5.1.0
 cffi==2.1.1
-cryptography==50.0.1
+cryptography==51.0.1
 invoke==3.0.3
-paramiko==5.0.0
-pycparser==3.0
+paramiko==5.1.0
+pycparser==3.12
 pynacl==1.6.2
-tenacity==9.1.4
+tenacity==9.2.1
