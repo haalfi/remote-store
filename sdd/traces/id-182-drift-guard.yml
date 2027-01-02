@@ -449,6 +449,8 @@ review_rounds: 6
 #      the lock would have published pyarrow 27.0.0 as tested with those tests
 #      never run on it. Found by the PR #1224 review. Legs for 26 and 27 were
 #      added in the same PR, so its own CI run is the first evidence for them.
+#      A second review pass found the runbook still silent, the pattern #38
+#      records; the skill's step 4 now names the leg.
 
 discovery_followups:
   - BUG-232  # [s3-pyarrow] / [bench] float past the pyarrow<25 ceiling

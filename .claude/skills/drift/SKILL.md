@@ -258,9 +258,9 @@ lacks `actions: write`; the MCP server's `actions_run_trigger` dispatches).
    scheduled run decides. Read a narrowed dispatch as "real and undecided",
    never as "inert".
 
-4. **Triage the version bumps** for the green extras. Classify each
-   `baseline → resolved` by semver: patch/minor and `rc → stable` are routine;
-   call out any **major** bump or yank explicitly for sign-off before refreshing.
+4. **Triage the version bumps** of the green extras by semver: patch/minor and
+   `rc → stable` are routine; a **major** or a yank needs sign-off first, and a
+   `pyarrow` major also needs a leg in `ci.yml`'s `pyarrow-major-check`.
 
 5. **Decision gate.** Summarise per extra: `smoke verdict · bump severity ·
    refresh? (y/n)`. Before any local resolve (it builds throwaway venvs and hits
