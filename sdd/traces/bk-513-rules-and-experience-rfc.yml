@@ -244,7 +244,11 @@ phases:
       - file: sdd/audits/audit-023-kernel-migration-readiness.md
         section: "rg derivations (lines 624, 666, 746)"
         read_type: verify
-        extract: "Repo-root rg derivations in a frozen record: why audits stay out of .ignore"
+        extract: >-
+          Repo-root rg derivations in a frozen record: why audits stay out of .ignore (superseded at
+          acceptance: these three search named files, and no audit or research rg derivation runs from a
+          root that holds sdd/audits/ or sdd/research/, so the RFC dropped this reason; the delegations
+          into research still carry the decision)
         outcome: ok
       - file: sdd/BACKLOG-DONE.md
         section: "BK-486"
@@ -308,6 +312,8 @@ phases:
           The gate has a needed hit in a trace only when one leaks, so a hit count passes it vacuously;
           decided (dialog, this log) to seed a sentinel per query. Grep is the required local search
           and has no --no-ignore-dot, so (b) covers Grep derivations with an explicit-path remedy
+          (superseded at acceptance: the rule scored each miss after its remedy and could not fail, so the
+          sentinels are scored first, and (b) became work to finish instead of a condition)
         outcome: ok
       - file: sdd/backlog/bk-346-ripple-check-blind-spots.md
         section: "Instance 5; parity note"
@@ -375,6 +381,7 @@ phases:
         extract: >-
           Round 7: the ADR table's rows are Status, Supersedes, Superseded by, Amends; no ADR has a
           Tracked as row, so D2 adds only an Amends row to an RFC, in the ADR form so one parser reads both
+          (superseded at acceptance: _table_meta returns None without a Status row, so Phase 0 splits it)
         outcome: ok
       - file: sdd/rfcs/rfc-0018-decision-capture-at-dialog-time.md
         section: "D3 (answer set; longest label first)"
@@ -407,6 +414,8 @@ phases:
           Reads sdd/traces/_schema.yml at the working tree by default, so it is code the move edits, not an
           RFC body; corpus.py now groups an RFC's .py as edited (51 in 27; RFC bodies 7 in 4). The research
           scripts' literal and escaped-regex forms read history or recorded sessions and stay as written
+          (superseded at acceptance: trace_corpus.py globs the working tree's traces and tokkit.py runs on
+          new sessions, so both accept the old and the new path)
         outcome: ok
       - file: sdd/rfcs/rfc-0032/experience.py
         section: "traces(): routing_doc_tags"

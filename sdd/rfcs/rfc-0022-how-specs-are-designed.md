@@ -17,6 +17,10 @@ holds only the decisions, with the verdicts of [research §
 12](../research/research-spec-design.md#12-verdicts-per-rfc-decision) folded
 in.
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 ## Summary
 
 **A spec states what an observer can check, split by the kind of truth it

@@ -12,6 +12,10 @@ ADR-0037 stay unchanged unless run B passes the decision rule below. Tracked as
 [`sdd/research/token-usage/report.md`](../research/token-usage/report.md),
 cited below as *the report*.
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 **Phase 0 ran on 2026-10-10** as PR #1113, on master `eff7953bb` plus the
 variant `fba0850a6`. **It does not establish rule (c):** the first keeps
 clause is not met, because the one round that closed on check-closed prose

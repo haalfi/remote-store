@@ -7,7 +7,9 @@
 <!-- The **Date:** line above is load-bearing: it fills the "Date (as of)"
      column of the published research index and orders it newest first. Keep
      the exact `**Date:** YYYY-MM-DD` spelling, in the header (above the first
-     `---` rule); `hatch run check-sdd-index` rejects a doc without it. -->
+     `---` rule); `hatch run check-sdd-index` rejects a doc without it.
+     A new document also needs its entry under `records:` in
+     `sdd/records.yml`; `hatch run check-records` rejects one without it. -->
 
 
 ---

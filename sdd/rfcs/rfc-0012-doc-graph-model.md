@@ -4,6 +4,10 @@
 
 Accepted
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 ## Summary
 
 Define a machine-readable intermediate representation (IR) for the remote-store

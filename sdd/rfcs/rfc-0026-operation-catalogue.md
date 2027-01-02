@@ -14,6 +14,10 @@ RFC's sessions: decision logs `sdd/decisions/3f9651c0-09db-5c69-8bbb-77ea5f97177
 and, for the revision against the maintainer's deep research (C5),
 `sdd/decisions/c886d81c-7d81-58f9-bc3d-f11dc7304e4a.jsonl`.
 
+| Field | Value |
+| --- | --- |
+| Amends | RFC-0024 |
+
 ## Summary
 
 **Before `read()`'s flow, v1's operations are fixed as a catalogue: the

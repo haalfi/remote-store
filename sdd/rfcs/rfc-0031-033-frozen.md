@@ -13,6 +13,13 @@ decision log `sdd/decisions/2d3cd12d-fc9a-5a23-975e-07578aa00b3d.jsonl`
 `sdd/decisions/c51bda27-d121-5b99-9216-5f2363c5ac6e.jsonl`, F2's design-half
 rule among them.
 
+| Field | Value |
+| --- | --- |
+| Amends | RFC-0024, RFC-0025, RFC-0028 |
+
+It also amends [RFC-0028](rfc-0028-observe-record-review.md)'s P2: F2 takes
+`src/remote_store/backends/` out of the ground of the primed review.
+
 ## Summary
 
 **0.33's code and specs 001 to 050 are frozen. The design half of a flow never

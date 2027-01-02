@@ -193,9 +193,17 @@ Five document categories live under `sdd/`. Each has a clear purpose and lifecyc
 |----------|-------------|---------|-----------|
 | **Specs** | `sdd/specs/NNN-<topic>.md` | Declarative contracts — what must be true | Lives forever, versioned. IDs are stable and immutable. |
 | **ADRs** | `sdd/adrs/NNNN-<short-title>.md` | Decision records — why we chose this approach | Immutable once status is Accepted. Before acceptance a draft may be refined; after acceptance supersede with a new ADR, never edit. |
-| **RFCs** | `sdd/rfcs/rfc-NNNN-<short-title>.md` | Proposals for any significant change (features, refactors, process improvements) | If accepted, graduates to a spec and/or ADR. Kept as historical reference. |
+| **RFCs** | `sdd/rfcs/rfc-NNNN-<short-title>.md` | Proposals for any significant change (features, refactors, process improvements) | If accepted, graduates to a spec and/or ADR. An accepted RFC binds as far as its Status says; any other binds nothing. Where it disagrees with a spec, an ADR or a process doc, that document governs, unless it defers to the RFC or the RFC's `Amends` row names it. |
 | **Research** | `sdd/research/research-<topic>.md`; companion code: one script beside it as `research-<topic>.py`, more than one file in a folder beside it, named for the PoC and linked from the doc | Exploration, feasibility analysis, implementation plans | Point-in-time snapshot. Should remain as written; only update if a factual error is corrected — all other updates require a new document. Never treat as a living doc. |
 | **Audits** | `sdd/audits/audit-NNN-<topic>.md` | Systematic quality reviews (security, compliance, docs) | Permanent record. Never edited after writing — findings may be actioned via backlog, but the report stays as written. |
+
+**Every record is a rule or experience.** A *rule* binds work started today:
+specs, accepted ADRs and RFCs, process docs, skills, the open backlog.
+*Experience* records what work met: traces, decision logs, research, audits, the
+done register. It binds only where a rule delegates to it.
+[`sdd/records.yml`](records.yml) gives every path its class and every audit and
+research document its status; a new one adds its entry there
+([`check_records.py`](../scripts/check_records.py)).
 
 **Decision rule:** If you're asking "should we do X?" → research. If you're proposing "let's do X this way" → RFC. If the decision is made → ADR. If it defines a testable contract → spec. If it reviews existing quality → audit.
 

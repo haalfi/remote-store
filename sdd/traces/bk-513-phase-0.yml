@@ -1,0 +1,145 @@
+# yaml-language-server: $schema=./_schema.yml
+id: BK-513
+title: "RFC-0032 Phase 0: class map, status records and Amends rows; .ignore failed its test"
+trigger: >-
+  RFC-0032 was accepted for Phase 0: an RFC stated what it amends only in prose, no audit or research
+  document had a status a script could read, and no file said which paths bind
+source_items:
+  - BK-513
+audience:
+  - contributor.process
+  - contributor.tooling
+decisions:
+  - sdd/decisions/ac1a29e5-148f-58a2-9c49-e1471566d702.jsonl
+discovery_followups:
+  - BUG-350
+surprising_ripples:
+  - CONTRIBUTING.md
+  - sdd/templates/audit-template.md
+  - sdd/templates/research-template.md
+orient:
+  - items: [BK-346]
+    verdict: constrains
+    evidence: >-
+      Its dossier instance 5 weighs deleting the copies of a restated direction against adding a row, and
+      holds that choice open; Phase 0 edits the same Authority direction amended row, so it changes only
+      what the row says about sdd/rfcs/ and adds, drops or reshapes no row. Both presentations move
+      together (check_ripple_parity.py)
+  - items: [BK-333]
+    verdict: constrains
+    evidence: >-
+      Its dossier shows CI's lint job skipped when no path matches CODE_PAT, which has no ^sdd/, so a
+      checker of sdd/ files wired into lint alone never runs on the diff that breaks it: check_records.py
+      goes into docs-gate as well. Wiring the ADR digest check the same way stays BK-333's
+  - items: [BUG-325, BK-420]
+    verdict: unrelated
+    evidence: >-
+      RFC-0032 § Phases makes both prerequisites of Phase 1's brief; Phase 0 neither reads spec ranges nor
+      builds on sdd_lookup.py
+  - items: [BK-363, ID-268, BK-384]
+    verdict: unrelated
+    evidence: >-
+      All three concern when a trace is owed and how its review block closes, which RFC-0032 § Impact
+      leaves alone; they quote the schema's path but plan no change to where it sits
+  - items: [BK-397]
+    verdict: unrelated
+    evidence: >-
+      What is left of it is RFC-0018 D5 step 3, a Decisions section in /pr; RFC-0032 D6 amends nothing in
+      RFC-0018 and belongs to Phase 2
+  - items: [ID-235, BK-362, BK-361, BK-466]
+    verdict: unrelated
+    evidence: >-
+      Backlog-file integrity, doc markers the site ignores, typography and a home for design notes: each
+      dossier or entry names a checker or a document Phase 0 does not change
+  - items: [BK-485]
+    verdict: unrelated
+    evidence: >-
+      It owns RFC-0024 to RFC-0031's content; Phase 0 adds an Amends row to each, naming the records its
+      text already amends, and changes no clause
+phases:
+  - id: orient
+    name: Orient
+    steps:
+      - file: sdd/rfcs/rfc-0032-rules-and-experience.md
+        section: "D1, D2, Phases, Phase 0's test"
+        read_type: gate
+        extract: "What Phase 0 delivers, what its test decides, and the three stop conditions"
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Pre-work index"
+        read_type: gate
+        extract: >-
+          Rows triggered: Backlog item touched, New or changed cross-artifact check, Authority direction
+          amended, Local-machine reference
+      - file: sdd/backlog/bk-346-ripple-check-blind-spots.md
+        section: "(full)"
+        read_type: reference
+        extract: "Instance 5: restated directions; the row's shape stays this item's"
+      - file: sdd/backlog/bk-333-gate-routing-unreachable-checkers.md
+        section: "(full)"
+        read_type: reference
+        extract: "An sdd/-only diff skips CI's lint job, so the new check needs docs-gate"
+      - file: sdd/backlog/bk-363-coordination-trace-demand.md
+        section: "(full)"
+        read_type: reference
+        extract: "When a trace is owed: no bearing on Phase 0"
+      - file: sdd/backlog/bk-366-bug-share-undiagnosed.md
+        section: "Escape rate by era, 2026-10-09"
+        read_type: reference
+        extract: "Cites trace_corpus.py as data only"
+      - file: sdd/DRIFT-RULES.md
+        section: "Rules 2, 3, 4, 5, 7"
+        read_type: gate
+        extract: "Name the file, derive the enumeration, declare which side governs, state the bounds"
+      - file: scripts/gen_adr_digest.py
+        section: "_table_meta"
+        read_type: reference
+        extract: "Returns None without a Status row, so the row reader is split out and shared"
+      - file: scripts/docs/scan.py
+        section: "_rfc_vocabulary, _rfc_status"
+        read_type: reference
+        extract: "The template's first line under Status is read at import, so the Amends table goes after it"
+      - file: sdd/BACKLOG.md
+        section: "How this file works / Completing work"
+        read_type: reference
+        extract: "The close sweep over sdd, one of the searches Phase 0's test scores"
+  - id: impl
+    name: "Test first, then build"
+    steps:
+      - file: sdd/rfcs/rfc-0032/phase0.py
+        section: "QUERIES"
+        read_type: reference
+        extract: >-
+          One run passed, but the close sweep found its sentinel because rg applied .ignore only sometimes.
+          Scoring each query once was my design; close_sweep.py repeats it, and the maintainer counted a fail
+      - file: sdd/BACKLOG.md
+        section: "How this file works / Completing work"
+        read_type: reference
+        outcome: misleading
+        extract: "The prescribed sweep printed nothing in some runs although matches exist: BUG-350"
+      - file: scripts/_trace_corpus.py
+        section: "StrictTraceLoader"
+        read_type: reference
+        extract: "Refuses a repeated YAML key, which would hide a superseded entry; reused for records.yml"
+      - file: scripts/check_repo_traps.py
+        section: "listed_files"
+        read_type: reference
+        extract: "Lists new files too, so a document without an entry fails before git add; reused"
+      - file: sdd/research/research-store-model-axioms.md
+        section: "Status"
+        read_type: reference
+        extract: "The one document that says in writing what superseded it, of 96 entries"
+      - file: sdd/rfcs/rfc-0024-spec-first-reset.md
+        section: "Alternatives Considered"
+        read_type: reference
+        extract: "Its pause amends RFC-0017's D3, stated only there, so the Amends row names RFC-0017"
+  - id: verify
+    name: Verify
+    steps:
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Detailed checklist / Release & meta"
+        read_type: gate
+        extract: "Both presentations edited together; the new check follows DRIFT-RULES; the process budget fell"
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "PR validation gates"
+        read_type: gate
+        extract: "fast, docs-gate, the ID-set gate and the local-machine search"

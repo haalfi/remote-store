@@ -1,10 +1,16 @@
 # Documentation Cross-Link Rules & Compliance Audit
 
 **Date:** 2026-03-19
-**Status:** Accepted (implemented via BK-013)
-**Supersedes:** Initial draft on branch `claude/add-doc-links-HqSzw`
 
----
+## Status
+
+Accepted (implemented via BK-013)
+
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
+Supersedes: Initial draft on branch `claude/add-doc-links-HqSzw`
 
 ## Motivation
 

@@ -103,7 +103,7 @@ def _leading_term(text: str, vocabulary: tuple[str, ...]) -> str | None:
 def _rfc_status(text: str) -> str | None:
     """The status keyword of an RFC, or None when it states none in vocabulary.
 
-    Two header forms exist: a ``**Status:**`` line in the header (up to the
+    Two header forms are read: a ``**Status:**`` line in the header (up to the
     first ``---`` rule, else the first 15 lines), and the template's
     ``## Status`` heading whose first paragraph opens with the status. Only
     the keyword is returned (``Superseded by ADR-0020`` reads ``Superseded``);

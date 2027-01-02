@@ -4,6 +4,10 @@
 
 Accepted
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 ## Summary
 
 Add an `AzureBackend` that implements the `Backend` ABC for Azure Storage using the `azure-storage-file-datalake` SDK directly, rather than the `adlfs` fsspec wrapper originally proposed in BK-001. The backend targets ADLS Gen2 (Hierarchical Namespace) accounts as the primary use case, while remaining fully functional against plain Blob Storage accounts without HNS enabled.

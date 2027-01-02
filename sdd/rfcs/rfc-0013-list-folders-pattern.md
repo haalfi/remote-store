@@ -4,6 +4,10 @@
 
 Accepted (implemented via ID-178)
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 ## Summary
 
 Add an optional `pattern=` keyword to `Store.list_folders` and

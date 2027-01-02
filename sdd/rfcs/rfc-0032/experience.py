@@ -33,15 +33,15 @@ Run from the repo root: ``hatch run python sdd/rfcs/rfc-0032/experience.py``
   offered labels nor a multi-select of them (a list, or a ", "-joined string,
   every part a label). The line also prints the dismissals and duplicates
   skipped, so a rule that changes nothing shows as zero.
-* ``question_bytes``: JSON bytes of every question object an event carries
+* ``question_bytes``: UTF-8 JSON bytes of every question object an event carries
   (``tool_input`` and ``tool_response``), against the bytes of the distinct
-  objects among them.
+  objects among them; the same unit as ``decision_logs``.
 * ``dialogs_by_month``: distinct ``tool_use_id`` of ``asked`` events by the
   month of the first, so a replayed ``asked`` line (``observe_dialogs``
   ``splits()``) counts once; the ``asked`` lines are printed beside it.
 
-The trace and decision log of the work that wrote RFC-0032 (``SELF``) are left
-out of every count, so the figures describe the corpus the RFC is about and do
+The traces and decision logs of the work that wrote RFC-0032 and built its
+Phase 0 (``SELF``) are left out of every count, so the figures describe the corpus the RFC is about and do
 not move with each edit to its own records.
 """
 
@@ -59,6 +59,8 @@ import yaml
 SELF = {
     "sdd/traces/bk-513-rules-and-experience-rfc.yml",
     "sdd/decisions/0c67f6d6-139f-5ad4-b0a3-36eba576abb8.jsonl",
+    "sdd/traces/bk-513-phase-0.yml",
+    "sdd/decisions/ac1a29e5-148f-58a2-9c49-e1471566d702.jsonl",
 }
 
 
@@ -176,11 +178,13 @@ def decisions() -> None:
             questions = list(tool_input.get("questions") or [])
             questions += list((event.get("tool_response") or {}).get("questions") or [])
             for question in questions:
-                blob = json.dumps(question, sort_keys=True)
-                all_bytes += len(blob)
+                # As record_decision writes it, so the bytes compare with the logs' size on disk.
+                blob = json.dumps(question, sort_keys=True, ensure_ascii=False)
+                size = len(blob.encode("utf-8"))
+                all_bytes += size
                 if blob not in seen:
                     seen.add(blob)
-                    unique_bytes += len(blob)
+                    unique_bytes += size
             if kind == "answered":
                 labels = {
                     q.get("question"): {opt.get("label") for opt in q.get("options") or []}

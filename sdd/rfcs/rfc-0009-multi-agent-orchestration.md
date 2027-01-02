@@ -4,6 +4,10 @@
 
 Superseded by [ADR-0020](../adrs/0020-orchestrate-iterative-convergence.md) (via [ADR-0019](../adrs/0019-multi-agent-orchestration.md))
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 ## Summary
 
 Introduce a multi-agent orchestration pattern to handle complex, multi-concern tasks (backend implementation, extension development, testing, documentation) in parallel. An orchestrator breaks down the task and delegates to 4 subject matter experts (Store & Backend, Extension, Testing, Documentation), each with mandatory SDD foundation but focused on their domain. Post-implementation ripple-checks and CHANGELOG updates are orchestrator tasks, not separate experts.

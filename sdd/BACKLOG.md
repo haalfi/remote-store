@@ -1176,10 +1176,16 @@ CHANGELOG the release body is built from — say what is actually true.
 - [~] **BK-513 — An agent cannot tell which records bind, and assembles the rule in force by hand**
   spec: — · effort: L · audience: contributor.process, contributor.tooling
   Rules (specs, accepted decisions, process docs) and experience (traces, decision logs, research,
-  audits) share one search space; amendment has a fixed form only in ADRs, and the rule in force
-  is assembled by hand from amendment chains. [RFC-0032](rfcs/rfc-0032-rules-and-experience.md)
-  (Draft) splits the two and phases access to each; Phase 1 needs BUG-325 and BK-420.
-  Open decision: accept Phase 0 (class map, status records, `.ignore`).
+  audits) share one search space, and the rule in force is assembled by hand from amendment chains. [RFC-0032](rfcs/rfc-0032-rules-and-experience.md)
+  splits the two. Phase 0 shipped the class map, status records and `Amends` rows; `.ignore` failed
+  its test. Phase 1 needs BUG-325 and BK-420. Open decision: the rule each later phase runs under.
+
+- [ ] **BUG-350 — The close sweep sometimes prints nothing although matches exist, so a stale claim passes as swept**
+  spec: — · effort: S · audience: contributor.process, contributor.tooling
+  § Completing work prescribes `rg` over several folders. With default threads that call was empty,
+  with no error, in 5 of 200 runs on `rg` 14.1.0 and 4 of 200 on 15.1.0; with `-j1`, in none
+  ([RFC-0032 § Result](rfcs/rfc-0032-rules-and-experience.md#phase-0-result) has the script). Open
+  decision: `-j1` or one root, and which other prescribed `rg` calls name several folders.
 
 ---
 

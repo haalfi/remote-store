@@ -4,6 +4,10 @@
 
 Accepted (implemented via ID-146)
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 ## Summary
 
 Replace the `None` return from `Store.write*()` with a `WriteResult`

@@ -12,6 +12,10 @@ and, after the pull request's review, log
 `sdd/decisions/07bd66b7-51b6-5a03-b47e-dc2fedeeeae7.jsonl` ("Fix the rule":
 one question per blocking item, C2).
 
+| Field | Value |
+| --- | --- |
+| Amends | RFC-0029, RFC-0028 |
+
 ## Summary
 
 **A review finding blocks a freeze only when it leaves what a caller

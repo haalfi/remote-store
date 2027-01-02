@@ -1,9 +1,14 @@
 # Naming Inconsistency Analysis
 
 **Date:** 2026-03-19
-**Status:** Accepted (implemented via BK-010)
 
----
+## Status
+
+Accepted (implemented via BK-010)
+
+| Field | Value |
+| --- | --- |
+| Amends | — |
 
 ## 1. Config Loader Naming (most inconsistent)
 

@@ -70,7 +70,7 @@ sdd/
   000-process.md              # How specs work in this repo
   specs/                      # Accepted specifications (source of truth)
   adrs/                       # Architecture Decision Records
-  rfcs/                       # Proposals under discussion
+  rfcs/                       # Change proposals, from draft to accepted
 ```
 
 Browse `sdd/specs/` for the full list of specifications. Each spec file is

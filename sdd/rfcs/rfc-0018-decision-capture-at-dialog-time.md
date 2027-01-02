@@ -20,6 +20,10 @@ amends D2 to stage and promote from the git hook `.githooks/pre-commit`: the
 Claude hook it replaces fired on `git commit` only, never on `git -C <path>
 commit`, the form cloud sessions use.
 
+| Field | Value |
+| --- | --- |
+| Amends | ADR-0037 |
+
 ## Summary
 
 Decisions in this repository are mostly taken mid-work in `AskUserQuestion`
