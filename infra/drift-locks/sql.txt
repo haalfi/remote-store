@@ -1,7 +1,7 @@
 # extra: sql
 # python: 3.13
-# captured: 2026-07-13
+# captured: 2027-01-02
 # Regenerate with: hatch run drift-check refresh-baseline sql
 
-sqlalchemy==2.1.0b3
+sqlalchemy==2.1.10
 typing-extensions==4.16.0

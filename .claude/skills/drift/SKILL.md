@@ -77,7 +77,9 @@ lacks `actions: write`; the MCP server's `actions_run_trigger` dispatches).
    and **Isolated install failed** sections if present, the **Support windows**
    table, the **Conda feedstock** verdict, the **Clear** list, and the
    **Last run** URL. The body is regenerated
-   every run and auto-closes on clear — never edit it.
+   every run and auto-closes on clear — never edit it. It is as of the run
+   date, so a row marked known or registered may have expired: check the
+   register's `Review by` against today.
 
 3. **Classify each verdict (load-bearing).** Read the per-lane verdict and its
    `phase` from the body, not from job conclusions — a floor leg exits 0
@@ -148,11 +150,9 @@ lacks `actions: write`; the MCP server's `actions_run_trigger` dispatches).
      or record in the register why it stands.
    - **`Test plugins cannot coexist with the floor`** → a harness gap, not a
      finding about the floor. Fix the plugin list.
-   - **Marked `_Known_`** → it is in the register with an owner. The review date
-     is now read by code: past it the row stops silencing and the finding is
-     reported as new again, with the owner still named and "review date passed"
-     beside it. So a row saying that is the mechanism asking you to re-read the
-     rationale, not a row to extend on sight.
+   - **Marked `_Known_`** → registered with an owner. Past its `Review by` the
+     row stops silencing and the finding is reported as new, "review date
+     passed" beside it: re-read the rationale, do not extend on sight.
 
    **cancelled** → inconclusive (fail-fast neighbour or concurrency). Re-run
    before trusting it, as `workflow_dispatch` with `extra=all` and `lane=all`,
@@ -258,9 +258,9 @@ lacks `actions: write`; the MCP server's `actions_run_trigger` dispatches).
    scheduled run decides. Read a narrowed dispatch as "real and undecided",
    never as "inert".
 
-4. **Triage the version bumps** for the green extras. Classify each
-   `baseline → resolved` by semver: patch/minor and `rc → stable` are routine;
-   call out any **major** bump or yank explicitly for sign-off before refreshing.
+4. **Triage the version bumps** of the green extras by semver: patch/minor and
+   `rc → stable` are routine; a **major** or a yank needs sign-off first, and a
+   `pyarrow` major also needs a leg in `ci.yml`'s `pyarrow-major-check`.
 
 5. **Decision gate.** Summarise per extra: `smoke verdict · bump severity ·
    refresh? (y/n)`. Before any local resolve (it builds throwaway venvs and hits
