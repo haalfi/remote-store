@@ -30,11 +30,15 @@ log `sdd/decisions/ac1a29e5-148f-58a2-9c49-e1471566d702.jsonl`:
   already read both tables, the unit of two byte figures, and a reason for
   leaving audits and research out of `.ignore` that no record supports.
 
-Every figure below is measured at the commit that last changed it and names its
+Every `[corpus]` and `[experience]` figure below is measured at `179e052e`, this
+RFC's acceptance, or, where that commit prints another value, at `416e3d2f`,
+before the draft's PR merged master; the maintainer left those as measured.
+Squash merges drop both commits from master's history, so fetch them from
+`refs/pull/1226/head` and `refs/pull/1219/head`. Each figure names its
 derivation: `[corpus: key]` and `[experience: key]` are lines printed by
 [`rfc-0032/corpus.py`](rfc-0032/corpus.py) and
-[`rfc-0032/experience.py`](rfc-0032/experience.py), which leave out this
-RFC's own files, traces and decision logs, Phase 0's included; `[outcomes]` is
+[`rfc-0032/experience.py`](rfc-0032/experience.py), which leave out this RFC's
+own files, traces and decision logs, Phase 0's included; `[outcomes]` is
 `hatch run report-trace-outcomes`, which counts its traces; `[report § n]` is
 [`research/token-usage/report.md`](../research/token-usage/report.md).
 
@@ -303,53 +307,59 @@ either way. Shell `rg` honours `.ignore` too, and `--no-ignore-dot` turns that
 off; Grep has no such switch, so a Grep that must reach an ignored folder is
 given it as its path. Grep is the search
 [`CLAUDE-REFERENCE.md` § GitHub PR I/O split](../CLAUDE-REFERENCE.md#github-pr-io-split)
-tells a session to use locally, so Phase 0's test runs each query with the tool
-its text names.
+tells a session to use locally, and two queries of Phase 0's test name it.
+`phase0.py` runs them as `rg --hidden`. Claude Code's own Grep agreed on the
+local-machine query in a scratch folder: it missed the sentinel with `.ignore`,
+and found it without and when given the folder.
 
 ### D2. Status and amendment, machine-readable
 
 **Every audit and research document gets a status record, and every RFC the
-`Amends` field an ADR has, all read by a script, without editing a record
-the process freezes.** ADRs keep their status
-table ([`gen_adr_digest.py`](../../scripts/gen_adr_digest.py) already parses
-it). RFCs, whose Status section is maintained as they are amended, keep the
-status term that opens it, which DOCFRAME-010's reader and R3 already use,
-and gain after the paragraph it opens a one-row table in the ADR table's form, `| Amends
+`Amends` field an ADR has, all read by a script, without editing a record the
+process freezes.** ADRs keep their status table
+([`gen_adr_digest.py`](../../scripts/gen_adr_digest.py) already parses it).
+RFCs, whose Status section is maintained as they are amended, keep the status
+term that opens it, which DOCFRAME-010's reader and R3 already use, and gain
+after the paragraph it opens a one-row table in the ADR table's form, `| Amends
 | … |`. `gen_adr_digest.py` returns nothing for a table without a `Status` row
 (`_table_meta`), so Phase 0 split its row reader out (`status_rows`), and the
-digest and the lint share it. The cell holds record IDs, `RFC-NNNN` or `ADR-NNNN`, or `—` when
-the RFC amends no record. A change to a process or research document is not an
-edge between records and stays in the Status prose. **An RFC amends a record when
-the text of either says that it changes, narrows, pauses or replaces one of the
-record's clauses.** Moving the code that implements a record amends nothing:
+digest and the lint share it. The cell holds record IDs, `RFC-NNNN` or
+`ADR-NNNN`, or `—` when the RFC amends no record. A change to a process or
+research document is not an edge between records and stays in the Status prose.
+
+**An RFC amends a record when the text of either says that it changes, narrows,
+pauses or replaces one of the record's clauses.** A change it only proposes, or
+leaves to an ADR, is that ADR's amendment: RFC-0015, a Draft, leaves its change
+of ADR-0035 to the ADR it would graduate to, and RFC-0017's change of ADR-0011
+is in ADR-0042's row. Moving the code that implements a record amends nothing:
 RFC-0025 freezes the implementation of RFC-0017, RFC-0021, ADR-0042 and ADR-0047
 on a branch and says that none of these decisions is withdrawn. An amendment
-stated only in an RFC's body counts: RFC-0024's pause amends RFC-0017's D3 (its § Impact), and
-RFC-0017's Status records the pause without an `Amended by` note, so the lint
-reports it. The ADR table's other rows stay out: an
-RFC's successor already has a home, its status line reading `Superseded by
-RFC-XXXX` in the template's vocabulary, and a `Superseded by` cell would give
-the fact a second home nothing compares (R3 reads the keyword only). The item
-an RFC is tracked as stays in its Status prose; no ADR field holds it. The
-template changes the same way, so its
+stated only in an RFC's body counts: RFC-0024's pause amends RFC-0017's D3 (its
+§ Alternatives Considered), and RFC-0017's Status records the pause without an
+`Amended by` note, so the lint reports it.
+
+The ADR table's other rows stay out: an RFC's successor already has a home, its
+status line reading `Superseded by RFC-XXXX` in the template's vocabulary, and a
+`Superseded by` cell would give the fact a second home nothing compares (R3
+reads the keyword only). The item an RFC is tracked as stays in its Status
+prose; no ADR field holds it. The template changes the same way, so its
 vocabulary line stays the first under `## Status`, where `scripts/docs/scan.py`
-reads it at import: a table there would make it raise, failing every script
-that imports it, `check_sdd_index.py` included. Three RFCs, 0005 to 0007,
-used an older `**Status:**` header line instead of a `## Status`
-section (a search of `sdd/rfcs/` for both forms); `_rfc_status` reads either.
-Phase 0 converted the three to the template form, keeping their status text,
-so the table has one place and the lint reads one form.
-An audit
-is never edited after writing and research only to correct a fact
+reads it at import: a table there would make it raise, failing every script that
+imports it, `check_sdd_index.py` included. Three RFCs, 0005 to 0007, used an
+older `**Status:**` header line instead of a `## Status` section (a search of
+`sdd/rfcs/` for both forms); `_rfc_status` reads either. Phase 0 converted the
+three to the template form, keeping their status text, so the table has one
+place and the lint reads one form.
+
+An audit is never edited after writing and research only to correct a fact
 ([`000-process.md` § Document types](../000-process.md#document-types)), so
 their records live in one registry, `sdd/records.yml`: a status, `current` or
 `superseded`, and for the second the path of what superseded it. **An entry is
 `superseded` only where the document or its successor says so in writing**;
 every other entry is `current`, which claims no more than that no record
-replaces it. Where a research document's own
-free-text `**Status:**` field says otherwise, the registry governs: the field
-is frozen with the document and cannot follow a later supersession, which is
-the reason the registry exists. A
+replaces it. Where a research document's own free-text `**Status:**` field says
+otherwise, the registry governs: the field is frozen with the document and
+cannot follow a later supersession, which is the reason the registry exists. A
 research document is a top-level `sdd/research/research-*.md` file, or a
 subfolder of `sdd/research/` with a `report.md`, or with a `README.md` and no
 top-level document linking into it; one registry entry covers the folder. A
@@ -358,8 +368,8 @@ document's companion (§ Document types) and gets no entry. That gives 71
 documents, 65 files and 6 folders, and 5 companions [corpus:
 research_documents]. Two subfolders have neither an entry file nor a link, so
 the registry's `companions` section names what each serves, which need not be a
-research document: `tla-poc` serves `research-id-147b-tla-poc.md`, which names it
-in prose, and `bk-456-split` BK-456's dossier.
+research document: `tla-poc` serves `research-id-147b-tla-poc.md`, which names
+it in prose, and `bk-456-split` BK-456's dossier.
 
 **One lint, `scripts/check_records.py`, reads the registry and every `Amends`
 row, and the registry or the amending record is the side that governs.** It runs

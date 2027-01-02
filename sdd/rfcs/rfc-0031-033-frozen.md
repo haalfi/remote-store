@@ -17,6 +17,9 @@ rule among them.
 | --- | --- |
 | Amends | RFC-0024, RFC-0025, RFC-0028 |
 
+It also amends [RFC-0028](rfc-0028-observe-record-review.md)'s P2: F2 takes
+`src/remote_store/backends/` out of the ground of the primed review.
+
 ## Summary
 
 **0.33's code and specs 001 to 050 are frozen. The design half of a flow never

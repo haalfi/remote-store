@@ -9,8 +9,9 @@ Draft | Under Review | Accepted | Rejected | Superseded by RFC-XXXX
 | Amends | — |
 
 `Amends` holds the bare IDs of the RFCs and ADRs of which this one changes,
-pauses or replaces a clause (e.g. `RFC-0024, ADR-0033`), or `—` when none. Name
-the clauses in prose below it.
+pauses or replaces a clause (e.g. `RFC-0024, ADR-0033`), or `—` when none; a
+change left to a later ADR goes in that ADR's row. Name the clauses in prose
+below it.
 
 ## Summary
 

@@ -129,7 +129,7 @@ phases:
         read_type: reference
         extract: "The one document that says in writing what superseded it, of 96 entries"
       - file: sdd/rfcs/rfc-0024-spec-first-reset.md
-        section: "Impact"
+        section: "Alternatives Considered"
         read_type: reference
         extract: "Its pause amends RFC-0017's D3, stated only there, so the Amends row names RFC-0017"
   - id: verify

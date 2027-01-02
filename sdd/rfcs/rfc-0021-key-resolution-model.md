@@ -15,6 +15,10 @@ Links (A.7) are stated there but not yet on the kernel.
 | --- | --- |
 | Amends | RFC-0017 |
 
+It amends [RFC-0017](rfc-0017-contract-kernel-over-thin-drivers.md)'s D2, which
+planned the file-ancestor pre-check as a kernel option, off by default: D4 makes
+the check unconditional on a flat namespace.
+
 Implementation frozen on `frozen/kernel-driver` by
 [RFC-0025](rfc-0025-freeze-kernel-line.md) (2026-10-25), with `StoreTree.dfy`,
 this RFC's check; CI's `verify-formal` job stays. The decision is not

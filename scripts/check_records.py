@@ -102,7 +102,7 @@ _RFC_RE = re.compile(r"sdd/rfcs/[^/]+\.md")
 _RECORD_RE = re.compile(r"sdd/(?:rfcs/rfc-|adrs/)(\d{4})-[^/]+\.md")
 _RECORD_ID = r"(?:RFC|ADR)-\d{4}"
 # `\s+` lets the ID wrap onto the next line, as ADR-0014's note does.
-_NOTE_RE = re.compile(rf"\*Amended by\s+\[?({_RECORD_ID})|^Amended by \[({_RECORD_ID})", re.M)
+_NOTE_RE = re.compile(rf"\*Amended by\s+\[?({_RECORD_ID})|^Amended by\s+\[({_RECORD_ID})", re.M)
 
 
 @dataclass(frozen=True)

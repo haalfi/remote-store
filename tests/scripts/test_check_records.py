@@ -271,11 +271,13 @@ def test_misnamed_rfc_fails(seed, name):
     assert _only_error(seed(files={f"sdd/rfcs/{name}": _record("RFC", "—")})).startswith(f"sdd/rfcs/{name}:")
 
 
-def test_matching_amends_and_note_report_nothing(seed):
+@pytest.mark.parametrize("star", ["*", ""], ids=["italic", "plain"])
+@pytest.mark.parametrize("gap", [" ", "\n"], ids=["one line", "wrapped"])
+def test_matching_amends_and_note_report_nothing(seed, star, gap):
     """ADR-0014's note wraps the ID onto the next line."""
     files = {
         "sdd/rfcs/rfc-0001-x.md": _record("RFC-0001", "ADR-0001"),
-        "sdd/adrs/0001-a.md": _record("ADR-0001", "—", "*Amended by\n[RFC-0001](../rfcs/rfc-0001-x.md).*"),
+        "sdd/adrs/0001-a.md": _record("ADR-0001", "—", f"{star}Amended by{gap}[RFC-0001](../rfcs/rfc-0001-x.md){star}"),
     }
     assert gate.check(seed(files=files)) == ([], [])
 
