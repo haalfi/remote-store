@@ -42,9 +42,9 @@ RFC's own files, traces and decision logs, Phase 0's included; `[outcomes]` is
 
 **An agent in this repo fails less on how much it reads than on whether what
 it reads is current and binding.** The rule in force must be assembled by
-hand from chains of amending records, only ADRs state what they amend in a
-fixed form, and the experience record shares one search space with the
-rules it should never override. This RFC sorts every
+hand from chains of amending records, only ADRs stated what they amend in a
+fixed form before Phase 0, and the experience record shares one search space
+with the rules it should never override. This RFC sorts every
 process record into **rules** (what binds work now: specs, accepted decisions,
 process docs, skills, the open backlog) and **experience** (what work met:
 traces, decision logs, research, audits, the done register). It then gives
@@ -87,11 +87,12 @@ shape; D3 only hands a reader the rows its item names.
 
 ### M2. The rule in force is assembled by hand
 
-**Twenty records, 13 ADRs and 7 RFCs, amend another, often clause by
-clause, and a reader assembles the clause in force from several files**
-[corpus: amending_records]. The count reads only the structured sources, an
+**Before Phase 0, twenty records, 13 ADRs and 7 RFCs, amended another, often
+clause by clause, and a reader assembles the clause in force from several files**
+[corpus: amending_records]. The count reads only what was structured then, an
 ADR's `Amends` row and the notes below, because prose mentions an amendment
-without making one [corpus: amendment_edges]. It counts amendments one record
+without making one [corpus: amendment_edges]. It leaves out the `Amends` rows
+Phase 0 gave the RFCs, which `check_records.py` reads (D2). It counts amendments one record
 makes to another; an RFC its own work revises in place, as RFC-0018's Status
 records, holds the clause in force where it stands (D4). RFC-0024 is amended by six
 records and ADR-0033 by five [corpus: most_amended]. For 28 of the 30
@@ -101,19 +102,20 @@ sections of 4 RFCs [corpus: amended_by_notes]; the other two are `Amends`
 rows with no note on their target [corpus: rows_without_note]. The generated
 `sdd/adrs/DIGEST.md` holds 19 occurrences of "Amended by" (a Grep count). A
 note tells the reader that a clause changed and which record to open; it does
-not show the clause in force, and no script checks a note against the `Amends` field it mirrors (a search of
-`scripts/` for "Amended by" finds only `observe_dialogs.py`, which prints the
-amendment lines of observe records). `CLAUDE.md` § GitHub operations tells a
+not show the clause in force, and before Phase 0 no script checked a note
+against the `Amends` field it mirrors (`git grep -l "Amended by" 38fd260 --
+scripts` finds only `observe_dialogs.py`, which prints the amendment lines of
+observe records). `CLAUDE.md` § GitHub operations tells a
 `/ship` session to read eight records and take each one's targets from its own
-`Amends` field, because "the chain is not linear". Only an ADR states what it
+`Amends` field, because "the chain is not linear". Only an ADR stated what it
 amends in a fixed form, its `Amends` row; its status table also reads 44
 accepted and 4 superseded [corpus: adr_status]. An RFC's status term is already read and gated: the
 index reads the term that opens its `## Status` section or its older
 `**Status:**` header line, from the template's vocabulary, and
 `check_sdd_index.py` R3 fails an RFC without one
 ([spec 047 DOCFRAME-010](../specs/047-docs-framework-tooling.md)); a
-successor follows the `Superseded by` term. What an RFC states only in prose
-is what it tracks and amends;
+successor follows the `Superseded by` term. What an RFC stated only in prose
+was what it tracks and amends;
 none of the 25 audits has a status field [corpus: audits_without_status], and
 research opens its free-text field with 19 distinct words
 [corpus: research_status_values]. `CLAUDE.md` links 29
@@ -240,8 +242,8 @@ the prose mentions keep the old path, which is the move's cost. So do the other
 7, in 4 RFC bodies: each says what was read or built at that path, RFC-0020's
 being a recorded `git log` derivation, and whether an RFC binds (Open Question 2)
 does not turn a record of the past into a pointer. 12 traces open with a
-`yaml-language-server` comment naming `_schema.yml` beside them (`git grep
-'schema=.*_schema.yml' -- sdd/traces`); a trace is never rewritten, so an editor
+`yaml-language-server` comment naming `_schema.yml` beside them (`git grep -l
+'schema=.*_schema.yml' 38fd260 -- sdd/traces`); a trace is never rewritten, so an editor
 stops validating those, and no gate reads the comment. The schema's own
 `$id` moves with it. Without `.ignore` the schema stays
 where it is, classed as a rule by the map's entry for it.
@@ -372,8 +374,8 @@ derives it from the `Amends` fields. The hand-written notes amended records
 already carry (M2) stay as written, and the same lint reports each note no
 `Amends` field backs and each `Amends` target that carries no note, reading a
 note's record ID across a line break (ADR-0014's wraps). A report, not a failure,
-because closing a gap means editing an accepted ADR, which Rule 4 forbids until
-Phase 3 adds its exception (Open Question 1).
+because on an ADR closing the gap edits an accepted record, which Rule 4 forbids
+until Phase 3 adds its exception (Open Question 1).
 
 ### D3. A brief per item
 
@@ -619,8 +621,7 @@ acceptance.**
 1. **Clause addresses and Rule 4. Answered:** Rule 4 gains one exception, an
    `Amended by` note added at the amended clause of an accepted ADR, with nothing
    else changed. The notes of M2 become legal and are the addresses D4 needs.
-   Phase 3 amends Rule 4; until then Phase 0's lint only reports the two missing
-   notes.
+   Phase 3 amends Rule 4; until then Phase 0's lint only reports a missing note.
 2. **The body of an accepted RFC. Answered:** it binds as far as its Status says,
    and a spec, an ADR or a process doc wins where they disagree. Practice already
    reads it so: RFC-0024's R1 is headed "D1 to D11 are binding", and

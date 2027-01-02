@@ -13,6 +13,8 @@ decisions:
   - sdd/decisions/ac1a29e5-148f-58a2-9c49-e1471566d702.jsonl
 discovery_followups:
   - BUG-350
+surprising_ripples:
+  - CONTRIBUTING.md
 orient:
   - items: [BK-346]
     verdict: constrains

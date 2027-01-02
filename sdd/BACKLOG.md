@@ -1176,8 +1176,7 @@ CHANGELOG the release body is built from — say what is actually true.
 - [~] **BK-513 — An agent cannot tell which records bind, and assembles the rule in force by hand**
   spec: — · effort: L · audience: contributor.process, contributor.tooling
   Rules (specs, accepted decisions, process docs) and experience (traces, decision logs, research,
-  audits) share one search space; amendment has a fixed form only in ADRs, and the rule in force
-  is assembled by hand from amendment chains. [RFC-0032](rfcs/rfc-0032-rules-and-experience.md)
+  audits) share one search space, and the rule in force is assembled by hand from amendment chains. [RFC-0032](rfcs/rfc-0032-rules-and-experience.md)
   splits the two. Phase 0 shipped the class map, status records and `Amends` rows; `.ignore` failed
   its test. Phase 1 needs BUG-325 and BK-420. Open decision: the rule each later phase runs under.
 

@@ -12,8 +12,8 @@ the companion folders no script can derive. This gate fails, naming the file, on
 5. a tracked path no class covers.
 
 It reports, without failing, an ``Amended by`` note no ``Amends`` row backs and an
-``Amends`` target that carries no note: closing such a gap edits an accepted ADR,
-which ``sdd/000-process.md`` Rule 4 forbids.
+``Amends`` target that carries no note: on an ADR, closing the gap edits an accepted
+record, which ``sdd/000-process.md`` Rule 4 forbids until RFC-0032's Phase 3.
 
 Authority: ``sdd/records.yml`` governs a document's status and a path's class, and
 the amending record governs an amendment. A failure is fixed on the other side, or
@@ -47,6 +47,8 @@ Bounds
   targets are ``gen_adr_digest.py``'s.
 * Documents are read from the working tree, new files included; classes only for
   tracked paths, so a scratch file in one checkout does not fail.
+* CI runs neither job on a diff of only new root files or folders, which no pattern
+  in ``ci.yml`` matches. Locally ``lint`` and the pre-commit hook still fail on it.
 
 Drift-gate::
 
