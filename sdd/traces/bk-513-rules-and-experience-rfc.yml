@@ -190,7 +190,7 @@ phases:
           which an .ignore leaves reachable
         outcome: ok
   - id: review_fix
-    name: PR #1219 fix passes (rounds 1 to 6; every finding verified before fixing)
+    name: PR #1219 fix passes (rounds 1 to 7; every finding verified before fixing)
     steps:
       - file: sdd/adrs/0033-ship-convergence-driven-review.md
         section: "Decision (Amended by notes, lines 75 to 115)"
@@ -367,4 +367,28 @@ phases:
           RFC-0005 to 0007 use the older header status line, which _rfc_status reads first; Phase 0
           converts them so D2's table has one place. The RFC's Superseded by cell duplicated the status
           line's successor with no check comparing them, so the table keeps Tracked as and Amends only
+          (superseded in round 7: Tracked as is no ADR field, so only an Amends row is added)
+        outcome: ok
+      - file: sdd/templates/adr-template.md
+        section: "status table"
+        read_type: verify
+        extract: >-
+          Round 7: the ADR table's rows are Status, Supersedes, Superseded by, Amends; no ADR has a
+          Tracked as row, so D2 adds only an Amends row to an RFC, in the ADR form so one parser reads both
+        outcome: ok
+      - file: sdd/rfcs/rfc-0018-decision-capture-at-dialog-time.md
+        section: "D3 (answer set; longest label first)"
+        read_type: verify
+        extract: >-
+          A multi-select answer is parsed as whole ", " segments, longest label first, residue being free
+          text. experience.py's split missed a comma label plus another label; no script in scripts/
+          implements D3, so experience.py carries the rule (86 free-text answers under both at this head)
+        outcome: ok
+      - file: sdd/BACKLOG.md
+        section: "How this file works (Item authority); Detail: lines"
+        read_type: verify
+        extract: >-
+          Dossiers stay in sdd/backlog/ after their item closes (ADR-0041), so D1 classes a dossier by
+          register (decided in the dialog). Any BACKLOG.md link over-counted: bk-414 is done and only
+          cited in prose, so the rule reads an open item's Detail: line, giving 72 rules and 38 experience
         outcome: ok

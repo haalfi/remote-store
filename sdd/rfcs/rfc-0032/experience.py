@@ -124,11 +124,18 @@ DISMISSED = "[User dismissed"  # RFC-0018's dismissal sentinel, as observe_dialo
 
 
 def is_free_text(answer: object, labels: set[str]) -> bool:
-    """Neither a label nor a multi-select of labels; a whole-answer match comes first, so a label with ", " holds."""
-    if isinstance(answer, str) and answer in labels:
-        return False
-    parts = answer if isinstance(answer, list) else str(answer).split(", ")
-    return not all(str(part).strip() in labels for part in parts)
+    """Any residue after matching labels as whole ", " segments, longest label first (RFC-0018 D3)."""
+    if isinstance(answer, list):
+        return not all(str(part).strip() in labels for part in answer)
+    segments = str(answer).split(", ")
+    ordered = sorted((label.split(", ") for label in labels), key=len, reverse=True)
+    i = 0
+    while i < len(segments):
+        match = next((len(lab) for lab in ordered if segments[i : i + len(lab)] == lab), 0)
+        if not match:
+            return True
+        i += match
+    return False
 
 
 def decisions() -> None:

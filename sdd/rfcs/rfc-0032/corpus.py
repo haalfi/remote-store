@@ -54,6 +54,11 @@ reads the files ``git ls-files`` lists, so an untracked file in the checkout
   "_schema.yml"``), which the literal count cannot see and which break first.
   ``schema_path_links``: Markdown links to the path in kept records, which
   the link gate fails once the file moves; the other kept occurrences are prose.
+* ``dossier_classes``: ``sdd/backlog/*.md`` dossiers split by register: a
+  rule when an open item's ``Detail:`` line in ``BACKLOG.md`` links it,
+  experience when it has none and ``BACKLOG-DONE.md`` links it, and the
+  dossiers neither does. A prose citation from an open item is a delegation,
+  not the dossier's own item, so it does not make a rule.
 * ``unclassed_paths``: tracked top-level and ``sdd/`` entries that neither the
   D1 map (``RULES``, ``EXPERIENCE``) nor its outside list (``OUTSIDE``) names.
   ``none`` is the expected line; a path added later shows up here.
@@ -82,6 +87,7 @@ SELF_RECORDS = {
 EXTS = {".md", ".yml", ".yaml"}
 
 # The D1 class map as path prefixes ("x/" a folder, else one file); sdd/*.md is matched in classed().
+# sdd/backlog/ is classed here as a whole; its rule/experience split by register is dossier_classes.
 RULES = (
     "sdd/specs/", "sdd/adrs/", "sdd/rfcs/", "sdd/observe/", "sdd/formal/", "sdd/backlog/", "sdd/templates/",
     "sdd/process-budget.json", "sdd/records.yml", "CLAUDE.md", "CONTRIBUTING.md", "FEATURES.md", "CHANGELOG.md",
@@ -291,6 +297,18 @@ def links_and_tools() -> None:
         if link.search(line)
     )
     print(f"schema_path_links: {len(kept_links)} in kept records: {', '.join(kept_links) or 'none'}")
+    detail = re.compile(r"Detail:\s*\[[^\]]*\]\(backlog/([\w.-]+\.md)\)")
+    dossier = re.compile(r"backlog/([\w.-]+\.md)")
+    open_items = set(detail.findall(read("sdd/BACKLOG.md")))
+    done_links = set(dossier.findall(read("sdd/BACKLOG-DONE.md")))
+    names = [p.split("/")[-1] for p in tracked("sdd/backlog/*.md")]
+    rules = [n for n in names if n in open_items]
+    experience = [n for n in names if n not in open_items and n in done_links]
+    neither = sorted(set(names) - open_items - done_links)
+    print(
+        f"dossier_classes: {len(names)} dossiers: rules {len(rules)} (an open item's Detail: link), "
+        f"experience {len(experience)} (the done register's only); neither: {', '.join(neither) or 'none'}"
+    )
     unclassed = sorted({"/".join(p.split("/")[:2]) for p in tracked_files() if not classed(p)})
     print(f"unclassed_paths: {', '.join(unclassed) or 'none'}")
 

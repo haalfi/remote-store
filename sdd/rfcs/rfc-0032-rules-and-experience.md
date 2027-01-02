@@ -3,7 +3,7 @@
 ## Status
 
 Draft. **This RFC seeks approval for Phase 0 only**: classing the corpus into
-rules and experience, the amendment fields of an ADR for every RFC and a
+rules and experience, the `Amends` field of an ADR for every RFC and a
 status record for every audit and research document, and an `.ignore` file under the decision rule in
 [§ Phases](#phases). Phases 1 to 5 are proposed here so the design is judged
 whole; each runs only after an amendment fixes its decision rule, as
@@ -135,13 +135,27 @@ experience reachable without letting it answer a question about rules.
 ### D1. Rules and experience
 
 **A record is a rule if it binds work started today; it is experience if it
-records what work met.** The class follows the path, so no file declares it.
+records what work met.** The class follows the path, so no file declares it,
+with one derived exception: a dossier follows its item's register.
 
 | Class | Paths | Read how | In `.ignore` |
 | --- | --- | --- | --- |
-| Rules | `sdd/specs/`, `sdd/adrs/`, `sdd/rfcs/`, `sdd/observe/`, `sdd/formal/`, `sdd/*.md` except `BACKLOG-DONE.md`, `sdd/backlog/`, `sdd/templates/`, `sdd/process-budget.json`, `sdd/records.yml` (D2), `CLAUDE.md`, `CONTRIBUTING.md`, `FEATURES.md`, `CHANGELOG.md`, `.claude/`, `.github/PULL_REQUEST_TEMPLATE.md`, the trace schema | Exact: by ID, by generated view (D3, D4), by default search | — |
+| Rules | `sdd/specs/`, `sdd/adrs/`, `sdd/rfcs/`, `sdd/observe/`, `sdd/formal/`, `sdd/*.md` except `BACKLOG-DONE.md`, the `sdd/backlog/` dossiers of open items, `sdd/templates/`, `sdd/process-budget.json`, `sdd/records.yml` (D2), `CLAUDE.md`, `CONTRIBUTING.md`, `FEATURES.md`, `CHANGELOG.md`, `.claude/`, `.github/PULL_REQUEST_TEMPLATE.md`, the trace schema | Exact: by ID, by generated view (D3, D4), by default search | — |
 | Experience | `sdd/traces/` except the trace schema, `sdd/decisions/` | By lookup (D6), by explicit path, later by search (D7) | Yes |
-| Experience | `sdd/research/`, `sdd/audits/`, `sdd/BACKLOG-DONE.md`, `DEVELOPMENT_STORY.md` | By default search, by explicit path, later by search (D7) | — |
+| Experience | `sdd/research/`, `sdd/audits/`, `sdd/BACKLOG-DONE.md`, the `sdd/backlog/` dossiers of done items, `DEVELOPMENT_STORY.md` | By default search, by explicit path, later by search (D7) | — |
+
+**A dossier is a rule while its item is open and experience once it is
+done.** A dossier stays in `sdd/backlog/` when its item closes, linked from
+the done register ([ADR-0041](../adrs/0041-done-register-links-dossiers.md)),
+and then records what the work met. So the map reads the registers, not the
+folder: a dossier an open item's `Detail:` line links is a rule, and one the
+done register links instead is experience. An open item that cites a done
+item's dossier in prose delegates to it, as below, and does not reclass it.
+Of 110 dossiers that gives 72 rules and 38 experience, with none linked from
+neither [corpus: dossier_classes]. No file moves or declares its class:
+closing the item, which already moves its entry between the registers,
+reclasses its dossier. Even an open dossier's prescription stays advisory
+([`BACKLOG.md` § How this file works](../BACKLOG.md#how-this-file-works)).
 
 Outside the map, and left alone here: code, tests, user documentation,
 repository and tool configuration, and generated data. That is `src/`,
@@ -248,17 +262,18 @@ tells a session to use locally, so Phase 0's measure covers both.
 ### D2. Status and amendment, machine-readable
 
 **Every audit and research document gets a status record, and every RFC the
-amendment fields an ADR has, all read by a script, without editing a record
+`Amends` field an ADR has, all read by a script, without editing a record
 the process freezes.** ADRs keep their status
 table ([`gen_adr_digest.py`](../../scripts/gen_adr_digest.py) already parses
 it). RFCs, whose Status section is maintained as they are amended, keep the
 status term that opens it, which DOCFRAME-010's reader and R3 already use,
-and gain a table after that line with two ADR fields, `Tracked as` and
-`Amends`. An RFC's successor already has a home: its status line reads
-`Superseded by RFC-XXXX` in the template's vocabulary, so a reader derives
-it from there, and no `Superseded by` cell gives the fact a second home
-nothing would compare (R3 reads the keyword only). The template changes the
-same way, so its
+and gain after that line a one-row table in the ADR table's form, `| Amends
+| … |`, so one parser reads both. The ADR table's other rows stay out: an
+RFC's successor already has a home, its status line reading `Superseded by
+RFC-XXXX` in the template's vocabulary, and a `Superseded by` cell would give
+the fact a second home nothing compares (R3 reads the keyword only). The item
+an RFC is tracked as stays in its Status prose; no ADR field holds it. The
+template changes the same way, so its
 vocabulary line stays the first under `## Status`, where `scripts/docs/scan.py`
 reads it at import: a table there would make it raise, failing every script
 that imports it, `check_sdd_index.py` included. Three RFCs, 0005 to 0007,
@@ -379,7 +394,7 @@ others are fixed by an amendment to this RFC before they run.
 
 | Phase | Delivers | Measure | Decision rule |
 | --- | --- | --- | --- |
-| 0 | D1 class map, the statements D1 amends (three on `sdd/rfcs/`, three on renamed rows), D2 RFC tables (RFC-0005 to 0007 first converted to the template form) and `sdd/records.yml` with its lint, `.ignore` with the trace schema moved to `sdd/templates/trace-schema.yml` and the two kept links to it corrected | (a) A query set fixed in the Phase 0 PR's first commit, before `.ignore` exists: the searches the Detailed checklist's rows prescribe, and a ripple search for one renamed ID, path, script and ripple-check row each. Each query whose task covers `sdd/traces/` or `sdd/decisions/` gets an uncommitted sentinel file seeded in each that it must find, so reach is tested whether or not a real hit exists (the *Local-machine reference* gate finds one in a trace only when a trace leaks); the measure is the sentinels missed with `.ignore` in place. (b) Every recorded derivation whose search root contains either path (no path named means the repo root), in any record, frozen ones included, enumerated by command in the PR: `rg` commands, and Claude Code Grep searches a record states in prose, such as "(Grep over the repo)" | `.ignore` and the schema move ship if (a) no sentinel is missed once each query that missed one has gained an explicit path in the row that prescribes it, and (b) each enumerated derivation in an editable record gains an explicit path in the same PR (for `rg`, `--no-ignore-dot` also serves; Grep has no such switch, so a Grep derivation gains a search given each folder), and each in a frozen record is listed in a comment in `.ignore` with the remedy its tool needs to re-run. Otherwise D1 and D2 ship, the schema stays where it is, and `.ignore` returns to this RFC as Draft |
+| 0 | D1 class map, the statements D1 amends (three on `sdd/rfcs/`, three on renamed rows), D2 RFC `Amends` rows (RFC-0005 to 0007 first converted to the template form) and `sdd/records.yml` with its lint, `.ignore` with the trace schema moved to `sdd/templates/trace-schema.yml` and the two kept links to it corrected | (a) A query set fixed in the Phase 0 PR's first commit, before `.ignore` exists: the searches the Detailed checklist's rows prescribe, and a ripple search for one renamed ID, path, script and ripple-check row each. Each query whose task covers `sdd/traces/` or `sdd/decisions/` gets an uncommitted sentinel file seeded in each that it must find, so reach is tested whether or not a real hit exists (the *Local-machine reference* gate finds one in a trace only when a trace leaks); the measure is the sentinels missed with `.ignore` in place. (b) Every recorded derivation whose search root contains either path (no path named means the repo root), in any record, frozen ones included, enumerated by command in the PR: `rg` commands, and Claude Code Grep searches a record states in prose, such as "(Grep over the repo)" | `.ignore` and the schema move ship if (a) no sentinel is missed once each query that missed one has gained an explicit path in the row that prescribes it, and (b) each enumerated derivation in an editable record gains an explicit path in the same PR (for `rg`, `--no-ignore-dot` also serves; Grep has no such switch, so a Grep derivation gains a search given each folder), and each in a frozen record is listed in a comment in `.ignore` with the remedy its tool needs to re-run. Otherwise D1 and D2 ship, the schema stays where it is, and `.ignore` returns to this RFC as Draft |
 | 1 | D3 brief, with D2's `Amends` chains until Phase 3 adds D4's views | Search-and-reread cycles per delivery by [BK-414's dossier](../backlog/bk-414-sdd-lookup.md) method; related-item findings in review that the brief did not list | Fixed after [BK-420](../BACKLOG.md) reports, since the brief builds on the tool it measures |
 | 2 | D6 | Trace steps reading a decision log that `decision-find` answers (question, options and answer found); the October to November drop explained | Fixed after the drop is explained |
 | 3 | D4 view, `CLAUDE.md` invariants | Negative-tag rate of the steps citing `CLAUDE.md` or an amended ADR, the files D4 changes or replaces for a reader (the method of [experience: negative_tag_rate, routing_doc_tags]), against their rate at Phase 3's start and the corpus rate, so exposure is not read as failure | Fixed at Phase 3's start |
@@ -436,8 +451,8 @@ PR.**
 - **Public API:** none; `__all__` is untouched.
 - **Backwards compatibility:** non-breaking for users. For contributors, Phase
   0 adds a lint over `sdd/rfcs/`, `sdd/audits/`, `sdd/research/` and
-  `sdd/records.yml`, a table to the RFC template after its status line
-  (D2), a pointer from
+  `sdd/records.yml`, an `Amends` row to the RFC template after its status
+  line (D2), a pointer from
   [`000-process.md` § Document types](../000-process.md#document-types) to
   the registry; it amends that table's RFC row, both presentations of the
   *Authority direction amended* trigger in `sdd/CLAUDE-REFERENCE.md` and the
