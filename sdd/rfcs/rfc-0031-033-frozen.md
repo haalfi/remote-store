@@ -15,7 +15,7 @@ rule among them.
 
 | Field | Value |
 | --- | --- |
-| Amends | RFC-0024, RFC-0025 |
+| Amends | RFC-0024, RFC-0025, RFC-0028 |
 
 ## Summary
 

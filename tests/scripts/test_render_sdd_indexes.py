@@ -180,7 +180,7 @@ def _adr(status: str) -> str:
         ("# RFC-0003: T\n\n## Status\n\nAccepted (implemented via ID-208).\n", "Accepted"),
         ("# RFC-0099: T\n\n## Status\n\nUnder Review since 2026-10-01.\n", "Under Review"),
         ("# RFC-0099: T\n\n## Status\n\nRejected: no measurable gain.\n", "Rejected"),
-        # Older header-line form (rfc-0005/6/7).
+        # Older header-line form, which no RFC uses now.
         ("# RFC-0006: T\n\n**Status:** Accepted (implemented via BK-010)\n\n---\n", "Accepted"),
         # A `**Status: ...**` line in the body is a finding's verdict, not the RFC's.
         ("# RFC-0007: T\n\n---\n\n**Status: Compliant.** All pages ...\n", None),

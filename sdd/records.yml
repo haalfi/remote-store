@@ -1,5 +1,6 @@
 # Which paths bind, and the status of every audit and research document (RFC-0032 D1, D2).
-# Definitions: sdd/000-process.md, section Document types. Read and enforced by scripts/check_records.py.
+# sdd/000-process.md, section Document types, defines rule and experience. scripts/check_records.py defines
+# document and companion, and enforces this file.
 
 # The most specific entry wins. Two classes come from elsewhere: any CLAUDE.md is a rule, and a dossier under
 # sdd/backlog/ is a rule while an open item's Detail: line links it, and experience once only the done register does.

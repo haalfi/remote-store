@@ -15,6 +15,8 @@ discovery_followups:
   - BUG-350
 surprising_ripples:
   - CONTRIBUTING.md
+  - sdd/templates/audit-template.md
+  - sdd/templates/research-template.md
 orient:
   - items: [BK-346]
     verdict: constrains
@@ -52,8 +54,8 @@ orient:
   - items: [BK-485]
     verdict: unrelated
     evidence: >-
-      It owns RFC-0024 to RFC-0031's content; Phase 0 adds an Amends row to each, stating what their Status
-      text already says, and changes no clause
+      It owns RFC-0024 to RFC-0031's content; Phase 0 adds an Amends row to each, naming the records its
+      text already amends, and changes no clause
 phases:
   - id: orient
     name: Orient
@@ -106,7 +108,6 @@ phases:
       - file: sdd/rfcs/rfc-0032/phase0.py
         section: "QUERIES"
         read_type: reference
-        outcome: misleading
         extract: >-
           One run passed, but the close sweep found its sentinel because rg applied .ignore only sometimes.
           Scoring each query once was my design; close_sweep.py repeats it, and the maintainer counted a fail

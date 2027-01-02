@@ -13,7 +13,7 @@ Links (A.7) are stated there but not yet on the kernel.
 
 | Field | Value |
 | --- | --- |
-| Amends | — |
+| Amends | RFC-0017 |
 
 Implementation frozen on `frozen/kernel-driver` by
 [RFC-0025](rfc-0025-freeze-kernel-line.md) (2026-10-25), with `StoreTree.dfy`,

@@ -49,7 +49,7 @@ process record into **rules** (what binds work now: specs, accepted decisions,
 process docs, skills, the open backlog) and **experience** (what work met:
 traces, decision logs, research, audits, the done register). It then gives
 each half the access it needs: exact, generated views for rules, and lookup and
-later search for experience; a broad search skips only traces and decision
+later search for experience; a broad search would skip only traces and decision
 logs. It comes in six phases, and what a phase tests runs only under a decision
 rule fixed before it; acceptance approves Phase 0.
 
@@ -264,8 +264,8 @@ binds nothing, which its status term already records (D2). A search of the rules
 for "records, not instructions", "historical reference", "point-in-time",
 "never rewritten", "history conflict", "not contracts" and "spec governs"
 found three statements classing `sdd/rfcs/` as records, and Phase 0 amended
-each to say that an accepted RFC binds as far as its Status says, and yields to a
-spec, an ADR or a process doc it disagrees with (Open Question 2). They are the *Authority direction amended* trigger in both
+each to say that an accepted RFC binds as far as its Status says (Open Question 2
+has the precedence). They are the *Authority direction amended* trigger in both
 presentations of the ripple-check table in `sdd/CLAUDE-REFERENCE.md`, which
 must stay in parity: the Pre-work index row skipped `sdd/rfcs/` as "records, not
 instructions", and the Detailed checklist row skipped it as point-in-time. The
@@ -279,7 +279,9 @@ asks what binds work started today. And it finds
 [`000-process.md` § Attribution inside the intent domain](../000-process.md#attribution-inside-the-intent-domain) item 4,
 "ADRs and RFCs record decisions, not contracts", where a spec governs either
 on what the system must do. D1 keeps that order: class says a record may
-bind, and inside the rules class a spec outranks an ADR or RFC.
+bind, and inside the rules class a spec outranks an ADR or RFC, except where it
+defers to one, as [spec 050](../specs/050-doc-graph-model.md) does to RFC-0012 on
+the graph's model.
 
 **A trace is never rewritten, so a renamed ripple-check row leaves old trace
 `section:` strings as written.** The Detailed checklist's *Authority direction
@@ -317,8 +319,12 @@ and gain after the paragraph it opens a one-row table in the ADR table's form, `
 (`_table_meta`), so Phase 0 split its row reader out (`status_rows`), and the
 digest and the lint share it. The cell holds record IDs, `RFC-NNNN` or `ADR-NNNN`, or `—` when
 the RFC amends no record. A change to a process or research document is not an
-edge between records and stays in the Status prose. An amendment stated only in
-an RFC's body counts: RFC-0024's pause amends RFC-0017's D3 (its § Impact), and
+edge between records and stays in the Status prose. **An RFC amends a record when
+the text of either says that it changes, narrows, pauses or replaces one of the
+record's clauses.** Moving the code that implements a record amends nothing:
+RFC-0025 freezes the implementation of RFC-0017, RFC-0021, ADR-0042 and ADR-0047
+on a branch and says that none of these decisions is withdrawn. An amendment
+stated only in an RFC's body counts: RFC-0024's pause amends RFC-0017's D3 (its § Impact), and
 RFC-0017's Status records the pause without an `Amended by` note, so the lint
 reports it. The ADR table's other rows stay out: an
 RFC's successor already has a home, its status line reading `Superseded by
@@ -582,8 +588,8 @@ missing a binding rule, and an agent citing one no longer in force.**
   inside D4 for area procedure only.
 - **Compacting decision logs.** Rejected (D6): new answered events without
   their questions would reverse RFC-0018 D1's verbatim rule and lose the
-  options of any answer whose asked line is absent, to save bytes `.ignore`
-  already keeps out of search.
+  options of any answer whose asked line is absent, to save bytes that cost disk,
+  and search only until `.ignore` ships.
 - **Waiting for BK-420.** Its result bears on D3 only, so Phase 1 waits for it
   and the rest does not.
 
@@ -625,7 +631,8 @@ acceptance.**
    else changed. The notes of M2 become legal and are the addresses D4 needs.
    Phase 3 amends Rule 4; until then Phase 0's lint only reports a missing note.
 2. **The body of an accepted RFC. Answered:** it binds as far as its Status says,
-   and a spec, an ADR or a process doc wins where they disagree. Practice already
+   and a spec, an ADR or a process doc governs where they disagree, unless it
+   defers to the RFC or the RFC's `Amends` row names it. Practice already
    reads it so: RFC-0024's R1 is headed "D1 to D11 are binding", and
    `000-process.md` Rules 3 and 5 cite RFC-0024, RFC-0025 and RFC-0031 as their
    authority.

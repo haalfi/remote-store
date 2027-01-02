@@ -2,6 +2,9 @@
 
 **Date:** YYYY-MM-DD
 
+<!-- A new audit also needs its entry under `records:` in `sdd/records.yml`;
+     `hatch run check-records` rejects one without it. -->
+
 **Scope:** What was reviewed (e.g. "Full codebase, master at commit `abc1234`").
 
 **Method:** How the review was conducted (manual, automated, agent-assisted, etc.).
