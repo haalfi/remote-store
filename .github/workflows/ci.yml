@@ -558,7 +558,10 @@ jobs:
   # each leg here pins one major explicitly so a regression on a specific release
   # fails loudly. BUG-232 added the pyarrow-25 leg: before the `<25` cap was
   # lifted, `[dev]` (which lists `sql-query`) held CI at 24, so no job exercised
-  # 25 — the standalone-extra install path users actually hit.
+  # 25 — the standalone-extra install path users actually hit. The 26 and 27
+  # legs came with the drift refresh that accepted pyarrow 27 as the tested
+  # baseline (ID-182): the drift smokes never run `tests/backends/s3/test_pyarrow.py`,
+  # so a lock naming a major with no leg here publishes it as tested without it.
   pyarrow-major-check:
     # No prepare-images dep: this job starts only MinIO, which is excluded from
     # RS_CACHED_IMAGES (digest-pinned, doesn't round-trip docker save/load). The
@@ -570,7 +573,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pyarrow: ['>=24,<25', '>=25,<26']
+        pyarrow: ['>=24,<25', '>=25,<26', '>=26,<27', '>=27,<28']
     env:
       RS_REQUIRE_MINIO: "1"
     steps:

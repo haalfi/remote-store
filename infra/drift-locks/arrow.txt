@@ -1,6 +1,6 @@
 # extra: arrow
 # python: 3.13
-# captured: 2026-09-07
+# captured: 2027-01-02
 # Regenerate with: hatch run drift-check refresh-baseline arrow
 
-pyarrow==25.0.1
+pyarrow==27.0.0

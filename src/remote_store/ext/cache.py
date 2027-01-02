@@ -431,7 +431,8 @@ class CachedStore(ProxyStore):
         key = ("iter_children", path)
         cached = self._cache_get(key)
         if cached is not _MISSING:
-            return iter(cached)
+            children: tuple[FileInfo | FolderEntry, ...] = cached
+            return iter(children)
         result = tuple(self._inner.iter_children(path))
         if self._max_listing_size is None or len(result) <= self._max_listing_size:
             self._cache.set(key, result, self._ttl)
@@ -452,7 +453,8 @@ class CachedStore(ProxyStore):
         key = ("list_files", path, recursive_key, pattern_key, depth_key)
         cached = self._cache_get(key)
         if cached is not _MISSING:
-            return iter(cached)
+            files: tuple[FileInfo, ...] = cached
+            return iter(files)
         result = tuple(self._inner.list_files(path, recursive=recursive, pattern=pattern, max_depth=max_depth))
         if self._max_listing_size is None or len(result) <= self._max_listing_size:
             self._cache.set(key, result, self._ttl)
@@ -466,7 +468,8 @@ class CachedStore(ProxyStore):
         key = ("list_folders", path, pattern_key, depth_key)
         cached = self._cache_get(key)
         if cached is not _MISSING:
-            return iter(cached)
+            folders: tuple[FolderEntry, ...] = cached
+            return iter(folders)
         result = tuple(self._inner.list_folders(path, pattern=pattern, max_depth=max_depth))
         if self._max_listing_size is None or len(result) <= self._max_listing_size:
             self._cache.set(key, result, self._ttl)
@@ -476,7 +479,8 @@ class CachedStore(ProxyStore):
         key = ("glob", pattern)
         cached = self._cache_get(key)
         if cached is not _MISSING:
-            return iter(cached)
+            matches: tuple[FileInfo, ...] = cached
+            return iter(matches)
         result = tuple(self._inner.glob(pattern))
         if self._max_listing_size is None or len(result) <= self._max_listing_size:
             self._cache.set(key, result, self._ttl)

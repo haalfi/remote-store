@@ -477,6 +477,15 @@ ships them.
 
 ## Unreleased
 
+- [x] **BUG-349 — mypy 2.5.0 turns every typecheck job red on four cached listing returns in `ext.cache`**
+  spec: — · effort: S · audience: contributor.tooling, library.maintainer
+  `typecheck (3.13)` on PR #1224 (run 53293852904) failed with 4 `no-any-return` errors at the
+  `return iter(cached)` lines of `CachedStore.iter_children`, `list_files`, `list_folders` and `glob`, which that PR
+  does not touch; master's last green run (49633955843) installed mypy 2.4.1, this one 2.5.0. Reproduced on unmodified
+  master in a fresh env, and A/B'd there by swapping mypy alone: 2.4.1 passes, 2.5.0 fails. Each hit now binds the
+  cached value to a local annotated with the tuple type the miss path stores. A gate fix with no runtime change, not a
+  0.33 item under RFC-0031 F1. Trace: [bug-349](traces/bug-349-cache-iter-any-return.yml).
+
 - [x] **BUG-348 — cryptography 51 warns when asyncssh touches DSA, and the benchmark conftest imports sshfs at collection, so the whole suite fails to load**
   spec: — · effort: S · audience: infra.test
   Scheduled benchmark run 49390353529 on 93a3d39c (green on 2026-12-07) failed at conftest load, exit 4: cryptography

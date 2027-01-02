@@ -1,6 +1,6 @@
 # extra: yaml
 # python: 3.13
-# captured: 2026-05-25
+# captured: 2027-01-02
 # Regenerate with: hatch run drift-check refresh-baseline yaml
 
-pyyaml==6.0.3
+pyyaml==6.0.5
