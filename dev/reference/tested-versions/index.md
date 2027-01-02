@@ -8,121 +8,121 @@ The drift guard (`.github/workflows/drift-guard.yml`) keeps both ends of each ra
 
 ## `[arrow]`
 
-*Captured 2026-09-07 on Python 3.13.* *Smoke:* `tests/ext/test_arrow.py`, `tests/ext/test_parquet.py`
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* `tests/ext/test_arrow.py`, `tests/ext/test_parquet.py`
 
 | Package   | Declared   | Tested up to |
 | --------- | ---------- | ------------ |
-| `pyarrow` | `>=12.0.0` | `25.0.1`     |
+| `pyarrow` | `>=12.0.0` | `27.0.0`     |
 
 ## `[azure]`
 
-*Captured 2026-09-13 on Python 3.13.* *Smoke:* the `[azure]` selection from `tests/backends/conformance/`
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* the `[azure]` selection from `tests/backends/conformance/`
 
 | Package                       | Declared    | Tested up to |
 | ----------------------------- | ----------- | ------------ |
-| `aiohttp`                     | `>=3.0`     | `3.14.3`     |
-| `azure-identity`              | `>=1.0.0`   | `1.26.0b2`   |
-| `azure-storage-file-datalake` | `>=12.16.0` | `12.26.0b1`  |
+| `aiohttp`                     | `>=3.0`     | `3.14.5`     |
+| `azure-identity`              | `>=1.0.0`   | `1.27.1`     |
+| `azure-storage-file-datalake` | `>=12.16.0` | `12.27.0b1`  |
 
 ## `[dagster]`
 
-*Captured 2026-09-07 on Python 3.13.* *Smoke:* `tests/ext/test_dagster.py`
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* `tests/ext/test_dagster.py`
 
 | Package   | Declared    | Tested up to |
 | --------- | ----------- | ------------ |
-| `dagster` | `>=1.10.18` | `1.13.21`    |
+| `dagster` | `>=1.10.18` | `1.13.35`    |
 
 ## `[graph]`
 
-*Captured 2026-09-07 on Python 3.13.* *Smoke:* import of `remote_store.aio.backends._graph.http` only
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* import of `remote_store.aio.backends._graph.http` only
 
 | Package           | Declared        | Tested up to |
 | ----------------- | --------------- | ------------ |
-| `httpx`           | `>=0.24.0,<1.0` | `0.28.1`     |
-| `msal`            | `>=1.20.0`      | `1.38.0`     |
+| `httpx`           | `>=0.24.0,<1.0` | `0.29.0`     |
+| `msal`            | `>=1.20.0`      | `1.40.0`     |
 | `msal-extensions` | `>=1.3`         | `1.3.1`      |
-| `platformdirs`    | `>=3.0.0`       | `4.11.7`     |
+| `platformdirs`    | `>=3.0.0`       | `4.16.0`     |
 
 ## `[httpx]`
 
-*Captured 2026-09-07 on Python 3.13.* *Smoke:* `tests/backends/http/`
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* `tests/backends/http/`
 
 | Package | Declared        | Tested up to |
 | ------- | --------------- | ------------ |
-| `httpx` | `>=0.24.0,<1.0` | `0.28.1`     |
+| `httpx` | `>=0.24.0,<1.0` | `0.29.0`     |
 
 ## `[otel]`
 
-*Captured 2026-07-21 on Python 3.13.* *Smoke:* import of `remote_store.ext.otel` only
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* import of `remote_store.ext.otel` only
 
 | Package             | Declared   | Tested up to |
 | ------------------- | ---------- | ------------ |
-| `opentelemetry-api` | `>=1.28.0` | `1.44.0`     |
+| `opentelemetry-api` | `>=1.28.0` | `1.46.2`     |
 
 ## `[pydantic]`
 
-*Captured 2026-09-07 on Python 3.13.* *Smoke:* `tests/ext/test_pydantic.py`
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* `tests/ext/test_pydantic.py`
 
 | Package             | Declared  | Tested up to |
 | ------------------- | --------- | ------------ |
-| `pydantic-settings` | `>=2.0.0` | `2.15.0`     |
+| `pydantic-settings` | `>=2.0.0` | `2.16.4`     |
 
 ## `[requests]`
 
-*Captured 2026-09-07 on Python 3.13.* *Smoke:* `tests/backends/http/`
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* `tests/backends/http/`
 
 | Package    | Declared   | Tested up to |
 | ---------- | ---------- | ------------ |
 | `requests` | `>=2.25.0` | `2.34.2`     |
-| `urllib3`  | `>=1.26.5` | `2.7.0`      |
+| `urllib3`  | `>=1.26.5` | `2.8.1`      |
 
 ## `[s3]`
 
-*Captured 2026-09-07 on Python 3.13.* *Smoke:* the `[s3]` selection from `tests/backends/conformance/`
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* the `[s3]` selection from `tests/backends/conformance/`
 
 | Package | Declared     | Tested up to |
 | ------- | ------------ | ------------ |
-| `s3fs`  | `>=2024.2.0` | `2026.7.0`   |
+| `s3fs`  | `>=2024.2.0` | `2026.9.0`   |
 
 ## `[s3-pyarrow]`
 
-*Captured 2026-09-07 on Python 3.13.* *Smoke:* the `[s3-pyarrow]` selection from `tests/backends/conformance/`
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* the `[s3-pyarrow]` selection from `tests/backends/conformance/`
 
 | Package   | Declared     | Tested up to |
 | --------- | ------------ | ------------ |
-| `pyarrow` | `>=14.0.0`   | `25.0.1`     |
-| `s3fs`    | `>=2024.2.0` | `2026.7.0`   |
+| `pyarrow` | `>=14.0.0`   | `27.0.0`     |
+| `s3fs`    | `>=2024.2.0` | `2026.9.0`   |
 
 ## `[sftp]`
 
-*Captured 2026-09-07 on Python 3.13.* *Smoke:* the `[sftp]` selection from `tests/backends/conformance/`, `tests/e2e/test_sftp_legacy_recovery.py`, `tests/e2e/test_sftp_workflow.py`
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* the `[sftp]` selection from `tests/backends/conformance/`, `tests/e2e/test_sftp_legacy_recovery.py`, `tests/e2e/test_sftp_workflow.py`
 
 | Package    | Declared  | Tested up to |
 | ---------- | --------- | ------------ |
-| `paramiko` | `>=3.1`   | `5.0.0`      |
-| `tenacity` | `>=8.0.1` | `9.1.4`      |
+| `paramiko` | `>=3.1`   | `5.1.0`      |
+| `tenacity` | `>=8.0.1` | `9.2.1`      |
 
 ## `[sql]`
 
-*Captured 2026-07-13 on Python 3.13.* *Smoke:* the `[sql]` selection from `tests/backends/sqlblob/`, `tests/backends/conformance/`
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* the `[sql]` selection from `tests/backends/sqlblob/`, `tests/backends/conformance/`
 
 | Package      | Declared   | Tested up to |
 | ------------ | ---------- | ------------ |
-| `sqlalchemy` | `>=2.0.31` | `2.1.0b3`    |
+| `sqlalchemy` | `>=2.0.31` | `2.1.10`     |
 
 ## `[sql-query]`
 
-*Captured 2026-09-07 on Python 3.13.* *Smoke:* the `[sql-query]` selection from `tests/backends/sqlquery/`, `tests/backends/conformance/`
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* the `[sql-query]` selection from `tests/backends/sqlquery/`, `tests/backends/conformance/`
 
 | Package      | Declared   | Tested up to |
 | ------------ | ---------- | ------------ |
-| `pyarrow`    | `>=12.0.0` | `25.0.1`     |
-| `sqlalchemy` | `>=2.0.31` | `2.1.0rc1`   |
+| `pyarrow`    | `>=12.0.0` | `27.0.0`     |
+| `sqlalchemy` | `>=2.0.31` | `2.1.10`     |
 
 ## `[yaml]`
 
-*Captured 2026-05-25 on Python 3.13.* *Smoke:* `tests/ext/test_yaml.py`
+*Captured 2027-01-02 on Python 3.13.* *Smoke:* `tests/ext/test_yaml.py`
 
 | Package  | Declared | Tested up to |
 | -------- | -------- | ------------ |
-| `pyyaml` | `>=5.1`  | `6.0.3`      |
+| `pyyaml` | `>=5.1`  | `6.0.5`      |

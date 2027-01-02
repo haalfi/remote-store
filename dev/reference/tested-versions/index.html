@@ -12296,7 +12296,7 @@
 <p>The drift guard (<code>.github/workflows/drift-guard.yml</code>) keeps both ends of each range under a weekly check. It re-resolves every extra against the latest available versions, pre-releases included, and diffs the result against the record in <code>infra/drift-locks/</code> that the "Tested up to" column is taken from. It also installs each extra at the <strong>floor</strong> of every range above and runs that extra's smoke against it, on Python 3.11 — the oldest interpreter this package supports. Findings from either end land on a rolling issue for a maintainer to read; neither end blocks a release on its own.</p>
 <p><em>Smoke</em> names how far that check reaches for each extra. A smoke that imports a module exercises less than one that runs a test suite, and a version pair below is evidence only as far as its smoke goes.</p>
 <h2 id="arrow"><code>[arrow]</code><a class="headerlink" href="#arrow" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-09-07 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> <code>tests/ext/test_arrow.py</code>, <code>tests/ext/test_parquet.py</code></p>
 <table>
 <thead>
@@ -12310,12 +12310,12 @@
 <tr>
 <td><code>pyarrow</code></td>
 <td><code>&gt;=12.0.0</code></td>
-<td><code>25.0.1</code></td>
+<td><code>27.0.0</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="azure"><code>[azure]</code><a class="headerlink" href="#azure" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-09-13 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> the <code>[azure]</code> selection from <code>tests/backends/conformance/</code></p>
 <table>
 <thead>
@@ -12329,22 +12329,22 @@
 <tr>
 <td><code>aiohttp</code></td>
 <td><code>&gt;=3.0</code></td>
-<td><code>3.14.3</code></td>
+<td><code>3.14.5</code></td>
 </tr>
 <tr>
 <td><code>azure-identity</code></td>
 <td><code>&gt;=1.0.0</code></td>
-<td><code>1.26.0b2</code></td>
+<td><code>1.27.1</code></td>
 </tr>
 <tr>
 <td><code>azure-storage-file-datalake</code></td>
 <td><code>&gt;=12.16.0</code></td>
-<td><code>12.26.0b1</code></td>
+<td><code>12.27.0b1</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="dagster"><code>[dagster]</code><a class="headerlink" href="#dagster" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-09-07 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> <code>tests/ext/test_dagster.py</code></p>
 <table>
 <thead>
@@ -12358,12 +12358,12 @@
 <tr>
 <td><code>dagster</code></td>
 <td><code>&gt;=1.10.18</code></td>
-<td><code>1.13.21</code></td>
+<td><code>1.13.35</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="graph"><code>[graph]</code><a class="headerlink" href="#graph" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-09-07 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> import of <code>remote_store.aio.backends._graph.http</code> only</p>
 <table>
 <thead>
@@ -12377,12 +12377,12 @@
 <tr>
 <td><code>httpx</code></td>
 <td><code>&gt;=0.24.0,&lt;1.0</code></td>
-<td><code>0.28.1</code></td>
+<td><code>0.29.0</code></td>
 </tr>
 <tr>
 <td><code>msal</code></td>
 <td><code>&gt;=1.20.0</code></td>
-<td><code>1.38.0</code></td>
+<td><code>1.40.0</code></td>
 </tr>
 <tr>
 <td><code>msal-extensions</code></td>
@@ -12392,12 +12392,12 @@
 <tr>
 <td><code>platformdirs</code></td>
 <td><code>&gt;=3.0.0</code></td>
-<td><code>4.11.7</code></td>
+<td><code>4.16.0</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="httpx"><code>[httpx]</code><a class="headerlink" href="#httpx" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-09-07 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> <code>tests/backends/http/</code></p>
 <table>
 <thead>
@@ -12411,12 +12411,12 @@
 <tr>
 <td><code>httpx</code></td>
 <td><code>&gt;=0.24.0,&lt;1.0</code></td>
-<td><code>0.28.1</code></td>
+<td><code>0.29.0</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="otel"><code>[otel]</code><a class="headerlink" href="#otel" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-07-21 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> import of <code>remote_store.ext.otel</code> only</p>
 <table>
 <thead>
@@ -12430,12 +12430,12 @@
 <tr>
 <td><code>opentelemetry-api</code></td>
 <td><code>&gt;=1.28.0</code></td>
-<td><code>1.44.0</code></td>
+<td><code>1.46.2</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="pydantic"><code>[pydantic]</code><a class="headerlink" href="#pydantic" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-09-07 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> <code>tests/ext/test_pydantic.py</code></p>
 <table>
 <thead>
@@ -12449,12 +12449,12 @@
 <tr>
 <td><code>pydantic-settings</code></td>
 <td><code>&gt;=2.0.0</code></td>
-<td><code>2.15.0</code></td>
+<td><code>2.16.4</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="requests"><code>[requests]</code><a class="headerlink" href="#requests" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-09-07 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> <code>tests/backends/http/</code></p>
 <table>
 <thead>
@@ -12473,12 +12473,12 @@
 <tr>
 <td><code>urllib3</code></td>
 <td><code>&gt;=1.26.5</code></td>
-<td><code>2.7.0</code></td>
+<td><code>2.8.1</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="s3"><code>[s3]</code><a class="headerlink" href="#s3" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-09-07 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> the <code>[s3]</code> selection from <code>tests/backends/conformance/</code></p>
 <table>
 <thead>
@@ -12492,12 +12492,12 @@
 <tr>
 <td><code>s3fs</code></td>
 <td><code>&gt;=2024.2.0</code></td>
-<td><code>2026.7.0</code></td>
+<td><code>2026.9.0</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="s3-pyarrow"><code>[s3-pyarrow]</code><a class="headerlink" href="#s3-pyarrow" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-09-07 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> the <code>[s3-pyarrow]</code> selection from <code>tests/backends/conformance/</code></p>
 <table>
 <thead>
@@ -12511,17 +12511,17 @@
 <tr>
 <td><code>pyarrow</code></td>
 <td><code>&gt;=14.0.0</code></td>
-<td><code>25.0.1</code></td>
+<td><code>27.0.0</code></td>
 </tr>
 <tr>
 <td><code>s3fs</code></td>
 <td><code>&gt;=2024.2.0</code></td>
-<td><code>2026.7.0</code></td>
+<td><code>2026.9.0</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="sftp"><code>[sftp]</code><a class="headerlink" href="#sftp" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-09-07 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> the <code>[sftp]</code> selection from <code>tests/backends/conformance/</code>, <code>tests/e2e/test_sftp_legacy_recovery.py</code>, <code>tests/e2e/test_sftp_workflow.py</code></p>
 <table>
 <thead>
@@ -12535,17 +12535,17 @@
 <tr>
 <td><code>paramiko</code></td>
 <td><code>&gt;=3.1</code></td>
-<td><code>5.0.0</code></td>
+<td><code>5.1.0</code></td>
 </tr>
 <tr>
 <td><code>tenacity</code></td>
 <td><code>&gt;=8.0.1</code></td>
-<td><code>9.1.4</code></td>
+<td><code>9.2.1</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="sql"><code>[sql]</code><a class="headerlink" href="#sql" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-07-13 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> the <code>[sql]</code> selection from <code>tests/backends/sqlblob/</code>, <code>tests/backends/conformance/</code></p>
 <table>
 <thead>
@@ -12559,12 +12559,12 @@
 <tr>
 <td><code>sqlalchemy</code></td>
 <td><code>&gt;=2.0.31</code></td>
-<td><code>2.1.0b3</code></td>
+<td><code>2.1.10</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="sql-query"><code>[sql-query]</code><a class="headerlink" href="#sql-query" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-09-07 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> the <code>[sql-query]</code> selection from <code>tests/backends/sqlquery/</code>, <code>tests/backends/conformance/</code></p>
 <table>
 <thead>
@@ -12578,17 +12578,17 @@
 <tr>
 <td><code>pyarrow</code></td>
 <td><code>&gt;=12.0.0</code></td>
-<td><code>25.0.1</code></td>
+<td><code>27.0.0</code></td>
 </tr>
 <tr>
 <td><code>sqlalchemy</code></td>
 <td><code>&gt;=2.0.31</code></td>
-<td><code>2.1.0rc1</code></td>
+<td><code>2.1.10</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="yaml"><code>[yaml]</code><a class="headerlink" href="#yaml" title="Permanent link">&para;</a></h2>
-<p><em>Captured 2026-05-25 on Python 3.13.</em>
+<p><em>Captured 2027-01-02 on Python 3.13.</em>
 <em>Smoke:</em> <code>tests/ext/test_yaml.py</code></p>
 <table>
 <thead>
@@ -12602,7 +12602,7 @@
 <tr>
 <td><code>pyyaml</code></td>
 <td><code>&gt;=5.1</code></td>
-<td><code>6.0.3</code></td>
+<td><code>6.0.5</code></td>
 </tr>
 </tbody>
 </table>
