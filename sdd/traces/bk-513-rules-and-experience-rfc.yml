@@ -25,7 +25,11 @@ orient:
   #   hatch run backlog-outline (sections 6, 7, 8 hold the process items)
   #   hatch run backlog-show BK-397 BK-420 ID-267 BK-363 BK-361 BK-384 ID-268 BUG-325
   # The item has no spec IDs, so only the file half ran: the files the RFC's phases touch are
-  # sdd/decisions/, sdd/traces/, scripts/sdd_lookup.py, CLAUDE.md, sdd/process-budget.json.
+  # sdd/decisions/, sdd/traces/, scripts/sdd_lookup.py, CLAUDE.md, sdd/process-budget.json, and
+  # (missed until PR #1219 round 4) Phase 0's sdd/CLAUDE-REFERENCE.md, sdd/000-process.md and
+  # sdd/templates/rfc-template.md, found by:
+  #   hatch run backlog-find "(?i)CLAUDE-REFERENCE|000-process|rfc-template|ripple.check|Document types|Authority direction" --max 80
+  # Open hits: BK-346, BK-466, BK-363 (below), BUG-267 (matched on a Rule 7 citation only).
   - items: [BK-397]
     verdict: constrains
     evidence: >-
@@ -44,6 +48,20 @@ orient:
     evidence: >-
       "Typography rules are asserted in CLAUDE.md and enforced by nobody": the shape the rules-to-checks
       phase targets, so it becomes that phase's first instance rather than a separate design.
+  - items: [BK-346]
+    verdict: constrains
+    evidence: >-
+      Its dossier: "Any row change lands in both presentations", and check_ripple_parity.py enforces
+      trigger parity one way only. Phase 0 amends the Authority direction amended row in both, and
+      instance 5 (an authority scope widening leaves restating copies unfound) is the shape of D1
+      reclassifying sdd/rfcs/, so the Phase 0 search for restating copies covers .claude/ too.
+      BK-346's open decision (row, widened row or deletion) stays with BK-346.
+  - items: [BK-466, BUG-267]
+    verdict: unrelated
+    evidence: >-
+      BK-466 wants a design-note placement in AUTHORING.md or a narrower SPEC-DESIGN Rule 1; Phase 0
+      edits the RFC row of 000-process § Document types and adds a registry pointer, not a new type.
+      BUG-267 matched only on a 000-process Rule 7 citation.
   - items: [ID-268, BK-384, BK-363, ID-267]
     verdict: unrelated
     evidence: >-
@@ -168,7 +186,7 @@ phases:
           which an .ignore leaves reachable
         outcome: ok
   - id: review_fix
-    name: PR #1219 fix passes (rounds 1 to 3; every finding verified before fixing)
+    name: PR #1219 fix passes (rounds 1 to 4; every finding verified before fixing)
     steps:
       - file: sdd/adrs/0033-ship-convergence-driven-review.md
         section: "Decision (Amended by notes, lines 75 to 115)"
@@ -209,6 +227,8 @@ phases:
           A rule (trace schema, owner of the CHANGELOG-required rule) inside the folder .ignore hides.
           A scratch probe showed a negation re-includes it for broad searches but hides traces from a
           folder search; decided (dialog) to move it out in Phase 0, 114 references in 49 files
+          (superseded: round 3 derived 98 in 48 with corpus.py schema_path_references, and round 4
+          added 11 path-built code sites in 5 files that no text search for the path finds)
         outcome: ok
       - file: CLAUDE.md
         section: "Principles, 5"
@@ -253,4 +273,42 @@ phases:
           gate paragraph too, not only the comment (the disagreement is tagged on the round-2 step).
           Decided (dialog, this log) that the Detailed row's "never rewritten" governs, so Phase 0
           amends all three
+        outcome: ok
+      - file: sdd/research/token-usage/report.md
+        section: "Answer; 3. Where the units go (instruction files, backlog and links)"
+        read_type: verify
+        extract: >-
+          Round 4: "each account for about 2 to 3%" is per group (2.22, 2.26, 3.09 upper bound; CLAUDE.md
+          2.5% of units), with no total; I had read it as a total
+        outcome: ok
+      - file: sdd/rfcs/rfc-0024-spec-first-reset.md
+        section: "Status (Amended by notes, lines 13 to 40)"
+        read_type: verify
+        extract: >-
+          Six Amended by notes make RFC-0024 the most amended record. corpus.py's Amends-word regex missed
+          them (RFC-0025 to 0028 break the line after "Amends") and counted prose mentions in RFC-0015,
+          0017 and 0020 as amendments; the count now reads only Amends rows and notes
+        outcome: ok
+      - file: sdd/000-process.md
+        section: "Document types (Research row); Attribution inside the intent domain, item 4"
+        read_type: verify
+        extract: >-
+          A research folder linked from a top-level document is its companion, so bk-181-poc,
+          bk-181-s3-spike and bk-484-key-model are not documents (71, not 74). Item 4 ranks a spec over
+          an ADR or RFC inside the rules class; my search wording missed it
+        outcome: ok
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Detailed checklist, Local-machine reference; GitHub PR I/O split (Search local repo code)"
+        read_type: verify
+        extract: >-
+          The gate has a needed hit in a trace only when one leaks, so a hit count passes it vacuously;
+          decided (dialog, this log) to seed a sentinel per query. Grep is the required local search
+          and has no --no-ignore-dot, so (b) covers Grep derivations with an explicit-path remedy
+        outcome: ok
+      - file: sdd/backlog/bk-346-ripple-check-blind-spots.md
+        section: "Instance 5; parity note"
+        read_type: verify
+        extract: >-
+          Round 4: an open item on the ripple-check table Phase 0 edits, missed by my orient search
+          (no term for CLAUDE-REFERENCE, 000-process or the RFC template); verdict added to orient
         outcome: ok

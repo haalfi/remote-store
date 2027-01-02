@@ -35,8 +35,12 @@ rule fixed before it runs; acceptance approves Phase 0.
 ## Motivation
 
 **The token cost of the corpus is second order; the cost of finding the
-binding part of it is not.** Instruction files are about 2 to 3% of re-read
-context [report § 3], so shrinking them saves little. What the evidence shows
+binding part of it is not.** The backlog files, the files `CLAUDE.md` links
+to and those one link further are 2.22%, 2.26% and 3.09% of re-read context
+(the last an upper bound), and `CLAUDE.md` itself 2.5% of units [report § 3].
+The report gives no combined figure and the groups overlap (`CLAUDE.md` links
+`sdd/BACKLOG.md`), so the three together are at most their sum, 7.57%, and
+shrinking any one saves little. What the evidence shows
 instead is readers misled by navigation documents, rules spread over
 amendment chains, and a growing experience record sharing one search space
 with the rules.
@@ -45,7 +49,7 @@ with the rules.
 
 **The files whose job is to send an agent to the right place carry the most
 negative trace tags.** Over 463 traces and 453 negative tags, `sdd/BACKLOG.md`
-has 35 over 443 citing steps and `sdd/CLAUDE-REFERENCE.md` 34 over 468, the
+has 35 over 443 citing steps and `sdd/CLAUDE-REFERENCE.md` 34 over 469, the
 two highest totals; `CONTRIBUTING.md` has 15 over 67, the highest rate among
 the four references with 15 tags or more [outcomes]. An index cell can outgrow
 its form: the Pre-work index promises one line per trigger, and its Supported
@@ -54,12 +58,16 @@ paragraph.
 
 ### M2. The rule in force is assembled by hand
 
-**Twenty RFCs and ADRs amend another record, often clause by clause, and a
-reader assembles the clause in force from several files** [corpus:
-amending_records]. ADR-0033 is named by six amending records, ADR-0025 and
-ADR-0035 by three each [corpus: most_amended]. The amended record carries a
-hand-written note per amendment: 23 at the amended clause in 12 ADRs, 10 in the
-Status sections of 4 RFCs [corpus: amended_by_notes], and the generated
+**Twenty records, 13 ADRs and 7 RFCs, amend another, often clause by
+clause, and a reader assembles the clause in force from several files**
+[corpus: amending_records]. The count reads only the structured sources, an
+ADR's `Amends` row and the notes below, because prose mentions an amendment
+without making one [corpus: amendment_edges]. RFC-0024 is amended by six
+records and ADR-0033 by five [corpus: most_amended]. For 27 of the 30
+amendments the amended record carries a hand-written note [corpus:
+amendment_edges]: 23 notes at the amended clause in 12 ADRs, 10 in the Status
+sections of 4 RFCs [corpus: amended_by_notes]; the other three are `Amends`
+rows with no note on their target [corpus: rows_without_note]. The generated
 `sdd/adrs/DIGEST.md` holds 19 occurrences of "Amended by" (a Grep count). A
 note tells the reader that a clause changed and which record to open; it does
 not show the clause in force, and no script checks a note against the `Amends` field it mirrors (a search of
@@ -145,7 +153,10 @@ scratch folder: a broad Grep and `rg` then found the schema, but a search given
 the folder found only the schema and no trace, which breaks the explicit-path
 access this class promises. So the Phase 0 PR that ships `.ignore` also moves
 the schema to a rules path, editing 49 references in 26 tracked files
-[corpus: schema_path_references]. Another 40 in 17 files sit in records the
+[corpus: schema_path_references] and 11 code sites in 5 files that build the
+path from parts, such as `TRACES_DIR / "_schema.yml"` in
+`scripts/check_traces.py`, which no text search for the path finds and which
+fail first [corpus: schema_path_code_sites]. Another 40 in 17 files sit in records the
 process keeps as written (research, the done register) and keep the old path;
 that is the move's cost. The other 9, in 5 RFCs, follow Open Question 2's
 answer. Without `.ignore` the schema stays where it is, classed as a rule by
@@ -168,9 +179,9 @@ them open them by path rather than by `rg` [corpus: rg_in_scripts_and_ci].
 A rules-class record still says whether it binds: an RFC in Draft or Rejected
 binds nothing, which D2's status records. A search of the rules-class files
 for "records, not instructions", "historical reference", "point-in-time",
-"never rewritten" and "history conflict" finds three statements classing
-`sdd/rfcs/` as records, and Phase 0 amends each to the answer to Open
-Question 2. They are the *Authority direction amended* trigger in both
+"never rewritten", "history conflict", "not contracts" and "spec governs"
+finds three statements classing `sdd/rfcs/` as records, and Phase 0 amends
+each to the answer to Open Question 2. They are the *Authority direction amended* trigger in both
 presentations of the ripple-check table in `sdd/CLAUDE-REFERENCE.md`, which
 must stay in parity: the Pre-work index row skips `sdd/rfcs/` as "records, not
 instructions", and the Detailed checklist row skips it as point-in-time. The
@@ -180,7 +191,12 @@ keeps an RFC "as historical reference". The search also finds
 [`CLAUDE.md` principle 5](../../CLAUDE.md#principles), "Backlog vs history
 conflict: backlog is wrong", which does not conflict with D1: it ranks two
 accounts of what happened, where experience is the better witness, while D1
-asks what binds work started today.
+asks what binds work started today. And it finds
+[`000-process.md` § Attribution inside the intent domain](../000-process.md#attribution-inside-the-intent-domain) item 4,
+"ADRs and RFCs record decisions, not contracts", where a spec governs either
+on what the system must do. D1 keeps that order: class says a record may
+bind, and inside the rules class a spec outranks an ADR or RFC. It bounds
+Open Question 2's answer, since an RFC body that binds still yields to a spec.
 
 **A trace is never rewritten, so a renamed ripple-check row leaves old trace
 `section:` strings as written.** The Detailed checklist's *Authority direction
@@ -199,7 +215,10 @@ strings" finds those three and no fourth.
 RFC.** Claude Code's Grep skipped a folder listed in `.ignore` when searching
 its parent and found it when given the folder or a file in it; Glob listed it
 either way. Shell `rg` honours `.ignore` too, and `--no-ignore-dot` turns that
-off.
+off; Grep has no such switch, so a Grep that must reach an ignored folder is
+given it as its path. Grep is the search
+[`CLAUDE-REFERENCE.md` § GitHub PR I/O split](../CLAUDE-REFERENCE.md#github-pr-io-split)
+tells a session to use locally, so Phase 0's measure covers both.
 
 ### D2. Status and amendment, machine-readable
 
@@ -213,11 +232,14 @@ is never edited after writing and research only to correct a fact
 their records live in one registry, `sdd/records.yml`: status from a fixed
 vocabulary, what superseded it, and optional scope (spec IDs and paths). A
 research document is a top-level `sdd/research/research-*.md` file, or a
-subfolder of `sdd/research/` whose `report.md` or else `README.md` is its
-entry; one registry entry covers the folder. That gives 74 documents, 65 files
-and 9 folders [corpus: research_documents]. Four subfolders have neither
-file; Phase 0 registers each as a companion of the document it serves
-(§ Document types), or as a document with an entry written for it. A
+subfolder of `sdd/research/` with a `report.md`, or with a `README.md` and no
+top-level document linking into it; one registry entry covers the folder. A
+subfolder a top-level document links into and that has no `report.md` is that
+document's companion (§ Document types) and gets no entry. That gives 71
+documents, 65 files and 6 folders, and 5 companions [corpus:
+research_documents]. Two subfolders have neither an entry file nor a link;
+Phase 0 registers each as a companion of the document it serves, or as a
+document with an entry written for it. A
 lint fails on a record without an entry, an entry without a record, a value
 outside the vocabulary, or an `Amends` target that does not exist. No `Amended
 by` field is added: a reader that needs it derives it from the `Amends`
@@ -233,9 +255,13 @@ work on an item must read before planning.** It assembles the index entry and
 dossier, the open items sharing its spec IDs or named files (the Find step of
 [`/ship` § Orient](../../.claude/skills/ship/SKILL.md#orient), with
 [BUG-325](../BACKLOG.md)'s range fix as a prerequisite), the spec sections and
-ripple rows those name, the effective rules (D4) whose scope covers them, and
+ripple rows those name, the ADRs and RFCs that name those spec IDs or files
+in their text, each with its D2 status and `Amends` chain, and
 pointers into experience: earlier traces on the same spec IDs and the files
-their steps tagged misleading. The brief replaces searching, not judging:
+their steps tagged misleading. A rule's scope is that text, derived per
+brief; no record gains a scope field, which would drift from the text it
+summarises. When Phase 3 ships D4, the brief prints each chain's view in its
+place. The brief replaces searching, not judging:
 Orient's verdicts stay the agent's. It is the handoff input for subagents and
 for the fresh review session the token research found cheaper [report §
 Learnings].
@@ -301,8 +327,8 @@ others are fixed by an amendment to this RFC before they run.
 
 | Phase | Delivers | Measure | Decision rule |
 | --- | --- | --- | --- |
-| 0 | D1 class map, the statements D1 amends (three on `sdd/rfcs/`, three on renamed rows), D2 RFC tables and `sdd/records.yml` with its lint, `.ignore` with the trace schema moved out of `sdd/traces/` | (a) A query set fixed in the Phase 0 PR's first commit, before `.ignore` exists: the searches the Detailed checklist's rows prescribe, and a ripple search for one renamed ID, path, script and ripple-check row each. Each query's hits are labelled *needed* or not for its task before the run; the measure is the needed hits inside `sdd/traces/` or `sdd/decisions/`. (b) Every `rg` derivation in any record, frozen ones included, whose search root contains either path (no path named means the repo root), enumerated by command in the PR | `.ignore` and the schema move ship if (a) no query has a needed hit in either path, and (b) each enumerated derivation in an editable record gains `--no-ignore-dot` or an explicit path in the same PR, and each in a frozen record is listed in a comment in `.ignore` as needing `--no-ignore-dot` to re-run. Otherwise D1 and D2 ship, the schema stays where it is, and `.ignore` returns to this RFC as Draft |
-| 1 | D3 brief | Search-and-reread cycles per delivery by [BK-414's dossier](../backlog/bk-414-sdd-lookup.md) method; related-item findings in review that the brief did not list | Fixed after [BK-420](../BACKLOG.md) reports, since the brief builds on the tool it measures |
+| 0 | D1 class map, the statements D1 amends (three on `sdd/rfcs/`, three on renamed rows), D2 RFC tables and `sdd/records.yml` with its lint, `.ignore` with the trace schema moved out of `sdd/traces/` | (a) A query set fixed in the Phase 0 PR's first commit, before `.ignore` exists: the searches the Detailed checklist's rows prescribe, and a ripple search for one renamed ID, path, script and ripple-check row each. Each query whose task covers `sdd/traces/` or `sdd/decisions/` gets an uncommitted sentinel file seeded in each that it must find, so reach is tested whether or not a real hit exists (the *Local-machine reference* gate finds one in a trace only when a trace leaks); the measure is the sentinels missed with `.ignore` in place. (b) Every recorded derivation whose search root contains either path (no path named means the repo root), in any record, frozen ones included, enumerated by command in the PR: `rg` commands, and Claude Code Grep searches a record states in prose, such as "(Grep over the repo)" | `.ignore` and the schema move ship if (a) no sentinel is missed once each query that missed one has gained an explicit path in the row that prescribes it, and (b) each enumerated derivation in an editable record gains an explicit path in the same PR (for `rg`, `--no-ignore-dot` also serves; Grep has no such switch, so a Grep derivation gains a search given each folder), and each in a frozen record is listed in a comment in `.ignore` with the remedy its tool needs to re-run. Otherwise D1 and D2 ship, the schema stays where it is, and `.ignore` returns to this RFC as Draft |
+| 1 | D3 brief, with D2's `Amends` chains until Phase 3 adds D4's views | Search-and-reread cycles per delivery by [BK-414's dossier](../backlog/bk-414-sdd-lookup.md) method; related-item findings in review that the brief did not list | Fixed after [BK-420](../BACKLOG.md) reports, since the brief builds on the tool it measures |
 | 2 | D6 | Bytes per answered event in new logs; the October to November drop explained | Fixed after the drop is explained |
 | 3 | D4 view, `CLAUDE.md` invariants | Negative-tag rate of `CLAUDE.md`, `CLAUDE-REFERENCE.md` and amended ADRs [outcomes], against the rate at Phase 3's start | Fixed at Phase 3's start |
 | 4 | D5 registry and budget offsets | Process-budget trend; prose share of review findings (`ship-report`) | Fixed at Phase 4's start |
@@ -312,7 +338,8 @@ Phase 0's rule cannot reach searches no record writes down, such as an agent's
 own during a ripple check: (a) samples them through the searches the checklist
 prescribes, and the rest is the risk an accepted Phase 0 takes. The
 renamed-row query is judged against the table as D1 amends it: a trace is never
-rewritten, so a rename has no needed hit in `sdd/traces/`. The preamble that
+rewritten, so a rename's task does not cover `sdd/traces/` and the query gets
+no sentinel there. The preamble that
 said otherwise is amended in the PR's first commit, the one that fixes the
 query set.
 
@@ -409,5 +436,6 @@ PR.**
 - Related ADRs: [ADR-0037](../adrs/0037-whole-file-gate-and-derived-figures.md)
   (figures name their derivation),
   [ADR-0040](../adrs/0040-backlog-as-index.md)
-- Related items: BK-513, BK-397, BK-420, BUG-325, BK-361
+- Related items: BK-513, BK-397, BK-420, BUG-325, BK-361, BK-346 (the
+  ripple-check rows Phase 0 amends)
 - Lookup tool: [`scripts/sdd_lookup.py`](../../scripts/sdd_lookup.py)

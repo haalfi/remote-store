@@ -17,18 +17,22 @@ reads the files ``git ls-files`` lists, so an untracked file in the checkout
   table. ``audits_without_status``: audits with no status field (a
   ``## Status`` heading, a ``**Status:**`` field or a ``Status:`` line).
   ``research_status_values``: distinct first words after a ``**Status:**``
-  field, over the research documents D2 defines: each top-level
-  ``research-*.md``, and each subfolder's ``report.md`` or else ``README.md``.
-  ``research_documents`` prints the count of each kind and names the
-  subfolders with neither file, which are not counted.
-* ``amending_records``: RFCs and ADRs with a line containing "Amends" or
-  "amends" that names another RFC or ADR; ``most_amended``: the records those
-  lines name, by count of naming records. A heuristic over prose, stated as
-  one: a record that amends without the word, or names a record on a later
-  line, is missed. ``amended_by_notes``: ADRs and RFCs holding a hand-written
-  note, and the notes they hold: an italic or bold ``*Amended by`` (ADRs, at
-  the amended clause) or a line opening ``Amended by [`` (RFCs, in their Status
-  section). A prose mention such as an "Amended by RFC-0025" line is not a note.
+  field, over the research documents D2 defines (``research_documents``): each
+  top-level ``research-*.md``; each subfolder with a ``report.md`` (its entry);
+  each subfolder no top-level ``research-*.md`` links into that has a
+  ``README.md``. A subfolder without ``report.md`` that a top-level document
+  links into is that document's companion (``000-process.md`` § Document
+  types) and not counted; one with neither file nor link is printed as
+  undecided.
+* ``amendment_edges``: (amending, amended) pairs from the structured sources
+  only, so prose that mentions an amendment is not one: an ADR's ``Amends``
+  status row, the record an ADR's ``*Amended by`` note names first, and the
+  record an RFC Status line opening ``Amended by [`` names first.
+  ``amending_records``: the records on the amending side; ``most_amended``:
+  records by count of distinct amenders; ``rows_without_note``: ``Amends``
+  rows whose target carries no note naming the amender.
+  ``amended_by_notes``: ADRs and RFCs holding such a note, and the notes they
+  hold. A prose mention such as an "Amended by RFC-0025" line is not a note.
 * ``budget_raises``: entries in ``sdd/process-budget.json`` ``raises``, the
   first ``from`` and the last ``to``; ``budget_raises_citing_review``: those
   whose ``reason`` contains the word "review" or "round".
@@ -43,7 +47,9 @@ reads the files ``git ls-files`` lists, so an untracked file in the checkout
   ``traces/_schema.yml``, and the occurrences, split three ways: files a
   Phase 0 move edits; files kept as written (``KEPT``: research, audits,
   decision logs, ADRs, the done register, the development story); and RFCs,
-  whose body Open Question 2 decides.
+  whose body Open Question 2 decides. ``schema_path_code_sites``: lines that
+  build the path from parts (``"traces" / "_schema.yml"`` or ``TRACES_DIR /
+  "_schema.yml"``), which the literal count cannot see and which break first.
 * ``unclassed_paths``: tracked top-level and ``sdd/`` entries that neither the
   D1 map (``RULES``, ``EXPERIENCE``) nor its outside list (``OUTSIDE``) names.
   ``none`` is the expected line; a path added later shows up here.
@@ -149,19 +155,24 @@ def claude_md_fanout() -> None:
     print(f"claude_md_fanout: {len(links)} files, {sum(words(p) for p in links)} words")
 
 
-def research_documents() -> tuple[list[str], list[str]]:
-    """Research documents, and the subfolders with no entry file."""
-    docs = tracked("sdd/research/research-*.md")
+def research_documents() -> tuple[list[str], list[str], list[str]]:
+    """Research documents, companion folders and undecided folders, by the rule in the docstring."""
+    tops = tracked("sdd/research/research-*.md")
+    docs = list(tops)
     folders = sorted({p.split("/")[2] for p in tracked_files() if p.startswith("sdd/research/") and p.count("/") >= 3})
-    no_entry = []
+    companions, undecided = [], []
     for folder in folders:
-        entries = [f"sdd/research/{folder}/{e}" for e in ("report.md", "README.md")]
-        found = [p for p in entries if p in tracked_files()]
-        if found:
-            docs.append(found[0])
+        report, readme = (f"sdd/research/{folder}/{e}" for e in ("report.md", "README.md"))
+        link = re.compile(r"\]\((?:\./)?" + re.escape(folder) + r"/")
+        if report in tracked_files():
+            docs.append(report)
+        elif any(link.search(read(p)) for p in tops):
+            companions.append(folder)
+        elif readme in tracked_files():
+            docs.append(readme)
         else:
-            no_entry.append(folder)
-    return docs, no_entry
+            undecided.append(folder)
+    return docs, companions, undecided
 
 
 def status() -> None:
@@ -174,10 +185,11 @@ def status() -> None:
     field = re.compile(r"(?im)^(?:## Status|\*\*Status:?\*\*|Status:)")
     missing = sum(1 for p in audits if not field.search(read(p)))
     print(f"audits_without_status: {missing} of {len(audits)}")
-    docs, no_entry = research_documents()
+    docs, companions, undecided = research_documents()
     top = sum(1 for p in docs if p.count("/") == 2)
     print(
-        f"research_documents: {len(docs)} ({top} top-level files, {len(docs) - top} folders); no entry file: {no_entry}"
+        f"research_documents: {len(docs)} ({top} top-level files, {len(docs) - top} folders); "
+        f"companions: {companions}; undecided: {undecided}"
     )
     values = set()
     for path in docs:
@@ -188,25 +200,34 @@ def status() -> None:
 
 
 def amendments() -> None:
-    targets: Counter[str] = Counter()
-    amending = 0
+    record_id = r"(?:RFC|ADR)-\d{4}"
+    note = re.compile(r"\*Amended by\b[^\n]*|^Amended by \[[^\n]*", re.M)
+    rows, noted = set(), set()
     for path in tracked("sdd/rfcs/rfc-*.md") + tracked("sdd/adrs/0*.md"):
-        text = read(path)
-        lines = re.findall(r"[^\n]*\b[Aa]mends\b[^\n]*", text)
-        named = set(re.findall(r"(?:RFC|ADR)-\d{4}", " ".join(lines)))
         base = os.path.basename(path)
-        self_id = ("RFC-" + base[4:8]) if base.startswith("rfc-") else ("ADR-" + base[:4])
-        named.discard(self_id)
-        if named:
-            amending += 1
-            targets.update(named)
-    print(f"amending_records: {amending}")
-    print("most_amended: " + ", ".join(f"{k} {v}" for k, v in targets.most_common(5)))
+        me = ("RFC-" + base[4:8]) if base.startswith("rfc-") else ("ADR-" + base[:4])
+        text = read(path)
+        row = re.search(r"^\|\s*Amends\s*\|([^|\n]*)\|", text, re.M)
+        if row and me.startswith("ADR"):
+            rows |= {(me, t) for t in re.findall(record_id, row.group(1))}
+        for m in note.finditer(text):
+            named = [t for t in re.findall(record_id, m.group(0)) if t != me]
+            if named:
+                noted.add((named[0], me))
+    edges = rows | noted
+    targets = Counter(t for _, t in edges)
+    amending = sorted({a for a, _ in edges})
+    kinds = Counter(a[:3] for a in amending)
+    print(f"amendment_edges: {len(edges)}, {len(noted)} with a note on the amended record")
+    print(f"amending_records: {len(amending)} ({kinds['ADR']} ADRs, {kinds['RFC']} RFCs)")
+    ranked = sorted(targets.items(), key=lambda kv: (-kv[1], kv[0]))  # ties by ID: set order varies per run
+    print("most_amended: " + ", ".join(f"{k} {v}" for k, v in ranked[:6]))
+    print(f"rows_without_note: {sorted(rows - noted)}")
     notes: Counter[str] = Counter()
-    note = re.compile(r"\*Amended by\b|^Amended by \[", re.M)
+    count = re.compile(r"\*Amended by\b|^Amended by \[", re.M)
     for kind, pattern in (("ADRs", "sdd/adrs/0*.md"), ("RFCs", "sdd/rfcs/rfc-*.md")):
         for path in tracked(pattern):
-            n = len(note.findall(read(path)))
+            n = len(count.findall(read(path)))
             if n:
                 notes[kind + " files"] += 1
                 notes[kind + " notes"] += n
@@ -243,6 +264,15 @@ def links_and_tools() -> None:
         groups[key][p] = n
     split = "; ".join(f"{k} {len(g)} files, {sum(g.values())}" for k, g in groups.items())
     print(f"schema_path_references: {len(refs)} files, {sum(refs.values())} occurrences: {split}")
+    # A bare local `traces / "_schema.yml"` is a tmp_path fixture, not the tracked path.
+    built = re.compile(r"""(?:["']traces["']|TRACES_DIR)\s*/\s*["']_schema\.yml["']""")
+    sites: Counter[str] = Counter()
+    for p in tracked_files():
+        if p.endswith(".py") and not p.startswith("sdd/traces/"):
+            sites[p] = len(built.findall(read(p)))
+    sites = +sites
+    listed = ", ".join(f"{p} {n}" for p, n in sorted(sites.items()))
+    print(f"schema_path_code_sites: {sum(sites.values())} in {len(sites)} files: {listed}")
     unclassed = sorted({"/".join(p.split("/")[:2]) for p in tracked_files() if not classed(p)})
     print(f"unclassed_paths: {', '.join(unclassed) or 'none'}")
 
