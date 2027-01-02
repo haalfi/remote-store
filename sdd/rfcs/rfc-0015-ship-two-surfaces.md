@@ -39,6 +39,10 @@ rewrites of `.claude/skills/ship/SKILL.md`, `/rvw-pr`, `/fix-pr`,
 `/orchestrate`, `sdd/traces/_schema.yml` § `review_rounds` and `CLAUDE.md`
 § Trace authoring.
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 **Date:** 2026-09-07. Every repo figure below is pinned to `2a1bbfe` and names
 the command that produced it, with three named exceptions: the PR #997
 postscript reads that PR's head `3cd4acb`, the worktree timings are single

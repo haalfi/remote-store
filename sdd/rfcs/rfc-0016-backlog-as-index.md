@@ -11,6 +11,10 @@ works and built R1 with its mapping; the § 1 pilot, R2–R4 and the rest of the
 migration follow it. R2 and R3 land with the pilot, scoped to migrated sections.
 The text below is the proposal as reviewed and is not updated further.
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 **Date:** 2026-09-24. Every figure below is pinned to `e5fb4a8` and comes from
 `python sdd/rfcs/rfc-0016-measure.py --at e5fb4a8`, committed beside this file.
 The file changes on every merge: re-run rather than quote.

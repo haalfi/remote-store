@@ -14,6 +14,10 @@ with core against extension decided after the sessions, is in decision log
 decisions taken in this RFC's session are in
 `sdd/decisions/49c0aa22-502b-5f6c-af5e-2807aaa0ea6d.jsonl`.
 
+| Field | Value |
+| --- | --- |
+| Amends | RFC-0024 |
+
 ## Summary
 
 **Before the first entry's design session, each session reads only its own

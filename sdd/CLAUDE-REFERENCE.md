@@ -14,14 +14,14 @@ The ripple-check has two presentations of the same set of triggers, grouped by S
 - The **Pre-work index** below is a one-line-per-trigger scan you read **before starting work** that might touch any of the triggers. It exists because 3/9 sampled PRs missed ripples by consulting the table only at verify-end (`sdd/research/research-agent-workflow-substrate.md` § 2.3).
 - The **Detailed checklist** below it lists the same triggers with the full ripple set, used at verify-end after the diff is complete and by PR reviewers.
 
-Both presentations cover the same triggers in the same lifecycle order, but they are not strictly row-for-row identical: the Detailed checklist expands some triggers into finer rows (e.g. the gating dicts split into sync and async), so its row count runs a little higher. Trigger names are bare topics (no leading article). If you add, remove, rename, or re-order a trigger, update both presentations and any trace `section:` strings that cite the row by name.
+Both presentations cover the same triggers in the same lifecycle order, but they are not strictly row-for-row identical: the Detailed checklist expands some triggers into finer rows (e.g. the gating dicts split into sync and async), so its row count runs a little higher. Trigger names are bare topics (no leading article). If you add, remove, rename, or re-order a trigger, update both presentations. A trace `section:` string keeps the name its row had then: a trace is never rewritten.
 
-This is machine-enforced by `scripts/check_ripple_parity.py` (in `lint` and `docs-gate`): every Pre-work index trigger must appear in the Detailed checklist under the same section, in the same order. The Detailed checklist may add expansion rows with no Pre-work twin (the gating splits), but may not drop or re-order a trigger. What the gate does **not** fully catch: a brand-new trigger added to the Detailed checklist but forgotten in the Pre-work index. The gate cannot tell that apart from a legitimate expansion (both are a bold Detailed cell with no Pre-work twin), so it only flags the case where such a trigger *leads* its section; one placed after a shared trigger passes. So when you add a trigger, add it to the Pre-work index first, then expand it in the Detailed checklist. Two more things the gate leaves to you: a trigger's *name* must be one bold leading cell (a name wrapped across two bold cells reads as two unknown triggers and fails the gate, so keep it on one row), and trace `section:` strings are not yet checked against live row names.
+This is machine-enforced by `scripts/check_ripple_parity.py` (in `lint` and `docs-gate`): every Pre-work index trigger must appear in the Detailed checklist under the same section, in the same order. The Detailed checklist may add expansion rows with no Pre-work twin (the gating splits), but may not drop or re-order a trigger. What the gate does **not** fully catch: a brand-new trigger added to the Detailed checklist but forgotten in the Pre-work index. The gate cannot tell that apart from a legitimate expansion (both are a bold Detailed cell with no Pre-work twin), so it only flags the case where such a trigger *leads* its section; one placed after a shared trigger passes. So when you add a trigger, add it to the Pre-work index first, then expand it in the Detailed checklist. One more thing the gate leaves to you: a trigger's *name* must be one bold leading cell (a name wrapped across two bold cells reads as two unknown triggers and fails the gate, so keep it on one row).
 
 <!-- Two-presentations-one-source: the same triggers appear in both, in the same
 order; the Detailed checklist may expand one trigger into several rows, so the
 row counts are not required to be equal. Trace section strings (sdd/traces/*.yml)
-cite row names verbatim — renaming requires updating those too. Enforced by
+cite row names as they were at writing and are never updated. Enforced by
 scripts/check_ripple_parity.py (in `lint` and `docs-gate`): every Pre-work
 trigger must appear in the Detailed checklist under the same section and order. -->
 
@@ -86,7 +86,7 @@ Read this before starting. One line per trigger.
 | Source/test/spec counts       | README badge + CI coverage report (no manual table) |
 | New authoritative process doc in `sdd/` | [CLAUDE.md § Documentation framework](../CLAUDE.md#documentation-framework) (if part of the trio), [CONTRIBUTING § Authoritative Document Format](../CONTRIBUTING.md#authoritative-document-format) (Scope subsection within), sibling authority back-references, `.claude/agents/*.md` FOUNDATION lists, the `/rvw-pr` and `/audit` step lists if the doc is review-enforced, `docs-src/explanation/design/_nav.yml` plus that section's `_index.tmpl`, and this ripple-check |
 | New or changed cross-artifact check or drift report | [`sdd/DRIFT-RULES.md`](DRIFT-RULES.md#rules) |
-| Authority direction amended   | Every live copy, not just the owning doc: `CLAUDE.md` principles, `.claude/agents/*.md` CONSTRAINTS blocks, sibling `sdd/` authority docs. Search by wording, not doc name, and use an alternation — the copies are phrased differently. `sdd/rfcs/`, `sdd/research/` and `sdd/traces/` are records, not instructions — skip them |
+| Authority direction amended   | Every live copy, not just the owning doc: `CLAUDE.md` principles, `.claude/agents/*.md` CONSTRAINTS blocks, sibling `sdd/` authority docs. Search by wording, not doc name, and use an alternation — the copies are phrased differently. An accepted RFC binds as far as its Status says, so it counts; any other RFC, `sdd/research/` and `sdd/traces/` are records, not instructions — skip them |
 
 <a id="detailed-checklist"></a>
 ### Detailed checklist
@@ -423,11 +423,10 @@ Read this at verify-end (after the diff is complete) and during PR review. Each 
 |                            | that one was missed once already. Keep the terms narrow —    |
 |                            | broadening to `authoritative\|source of truth` returns 200+  |
 |                            | hits in `sdd/` and is not usable.                            |
-|                            | **Skip, deliberately:** `sdd/rfcs/` and `sdd/research/`    |
-|                            | (point-in-time per [§ Document types](000-process.md#document-types)) |
-|                            | and `sdd/traces/` (a record of what was read, never        |
-|                            | rewritten — not covered by that section, which does not    |
-|                            | list traces). The grep surfaces all three.                 |
+|                            | **An accepted RFC counts**: it binds as far as its Status  |
+|                            | says ([§ Document types](000-process.md#document-types)).  |
+|                            | **Skip, deliberately:** any other RFC, `sdd/research/` and |
+|                            | `sdd/traces/`: records, kept as written, all in the output. |
 |                            | Do not re-propose collapsing the copies into pointers:     |
 |                            | agent-facing files are read cold by a process that may not |
 |                            | follow a link. Rationale and owner: BK-329 in BACKLOG-DONE |

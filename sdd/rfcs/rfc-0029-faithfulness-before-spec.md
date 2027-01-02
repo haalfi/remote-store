@@ -15,6 +15,10 @@ reopen is followed by R2's re-run and freeze. Background: [`research-spec-faithf
 Decisions taken in this RFC's session: decision log
 `sdd/decisions/7d282f9d-8eb6-48be-8d6c-9fc7641121cf.jsonl`.
 
+| Field | Value |
+| --- | --- |
+| Amends | RFC-0024, RFC-0028 |
+
 Amended by [RFC-0030](rfc-0030-observe-close-out.md), accepted 2026-11-02,
 which decides BK-505: only a finding that leaves what a caller observes
 false, two-valued or undecided blocks R2's freeze, a finding on the record's

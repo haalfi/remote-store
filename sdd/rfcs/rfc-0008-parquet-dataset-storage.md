@@ -4,6 +4,10 @@
 
 Accepted
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 ## Summary
 
 Add an `ext.parquet` module that provides `ParquetDatasetStore` — a high-level

@@ -60,9 +60,6 @@ reads the files ``git ls-files`` lists, so an untracked file in the checkout
   experience when it has none and ``BACKLOG-DONE.md`` links it, and the
   dossiers neither does. A prose citation from an open item is a delegation,
   not the dossier's own item, so it does not make a rule.
-* ``unclassed_paths``: tracked top-level and ``sdd/`` entries that neither the
-  D1 map (``RULES``, ``EXPERIENCE``) nor its outside list (``OUTSIDE``) names.
-  ``none`` is the expected line; a path added later shows up here.
 
 This RFC's own files (``sdd/rfcs/rfc-0032*``), and the traces and decision logs
 of the work that wrote it and built its Phase 0 (``SELF_RECORDS``), are left out of every count, so
@@ -89,24 +86,6 @@ SELF_RECORDS = {
 }
 EXTS = {".md", ".yml", ".yaml"}
 
-# The D1 class map as path prefixes ("x/" a folder, else one file); sdd/*.md is matched in classed().
-# sdd/backlog/ is classed here as a whole; its rule/experience split by register is dossier_classes.
-RULES = (
-    "sdd/specs/", "sdd/adrs/", "sdd/rfcs/", "sdd/observe/", "sdd/formal/", "sdd/backlog/", "sdd/templates/",
-    "sdd/process-budget.json", "sdd/records.yml", "CLAUDE.md", "CONTRIBUTING.md", "FEATURES.md", "CHANGELOG.md",
-    ".claude/", ".github/PULL_REQUEST_TEMPLATE.md",
-)  # fmt: skip
-# sdd/records.yml (RULES) and .ignore (OUTSIDE) are Phase 0's and classed before they exist.
-# D1 makes every CLAUDE.md a rule wherever it sits (D4); only the root one exists, so RULES names it.
-EXPERIENCE = ("sdd/traces/", "sdd/decisions/", "sdd/research/", "sdd/audits/", "sdd/BACKLOG-DONE.md",
-              "DEVELOPMENT_STORY.md")  # fmt: skip
-OUTSIDE = (
-    "src/", "tests/", "scripts/", "docs-src/", "examples/", "benchmarks/", "infra/", "packaging/", "assets/",
-    ".github/", ".githooks/", "sdd/backlogid.json", "README.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "LICENSE",
-    "CITATION.cff", "pyproject.toml", ".pre-commit-config.yaml", "mkdocs.yml", ".readthedocs.yaml", "codecov.yml",
-    "context7.json", ".python-version", ".editorconfig", ".gitattributes", ".gitignore", ".test_durations_pass1",
-    ".ignore",
-)  # fmt: skip
 # Records the process keeps as written: a Phase 0 path change does not edit them.
 KEPT = ("sdd/research/", "sdd/audits/", "sdd/decisions/", "sdd/adrs/", "sdd/BACKLOG-DONE.md", "DEVELOPMENT_STORY.md")
 
@@ -120,11 +99,6 @@ def tracked_files() -> tuple[str, ...]:
 
 def under(path: str, prefixes: tuple[str, ...]) -> bool:
     return any(path.startswith(p) if p.endswith("/") else path == p for p in prefixes)
-
-
-def classed(path: str) -> bool:
-    top_sdd_md = path.startswith("sdd/") and path.count("/") == 1 and path.endswith(".md")
-    return top_sdd_md or under(path, RULES + EXPERIENCE + OUTSIDE)
 
 
 def tracked(pattern: str) -> list[str]:
@@ -313,8 +287,6 @@ def links_and_tools() -> None:
         f"dossier_classes: {len(names)} dossiers: rules {len(rules)} (an open item's Detail: link), "
         f"experience {len(experience)} (the done register's only); neither: {', '.join(neither) or 'none'}"
     )
-    unclassed = sorted({"/".join(p.split("/")[:2]) for p in tracked_files() if not classed(p)})
-    print(f"unclassed_paths: {', '.join(unclassed) or 'none'}")
 
 
 if __name__ == "__main__":

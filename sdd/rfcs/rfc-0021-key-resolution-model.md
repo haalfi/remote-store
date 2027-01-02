@@ -11,6 +11,10 @@ landed as spec 003's
 with PR #1127, which is now the authority; the appendix stays as drafted.
 Links (A.7) are stated there but not yet on the kernel.
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 Implementation frozen on `frozen/kernel-driver` by
 [RFC-0025](rfc-0025-freeze-kernel-line.md) (2026-10-25), with `StoreTree.dfy`,
 this RFC's check; CI's `verify-formal` job stays. The decision is not

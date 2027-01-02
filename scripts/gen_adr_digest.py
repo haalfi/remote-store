@@ -149,19 +149,20 @@ _TABLE_FIELDS = {
 _EMPTY_CELL = {"", "-", "—", "none", "n/a"}
 
 
-def _split_links(cell: str) -> list[str]:
+def split_links(cell: str) -> list[str]:
     if cell.strip().lower() in _EMPTY_CELL:
         return []
     return [part.strip() for part in cell.split(",") if part.strip().lower() not in _EMPTY_CELL]
 
 
-def _table_meta(text: str) -> dict | None:
-    """Parse the key/value metadata table from the ``## Status`` section, or None."""
-    section = _section(text, "Status")
-    if section is None:
-        return None
+def status_rows(text: str) -> dict[str, str]:
+    """Raw cells of the metadata table in the ``## Status`` section, keyed by ``_TABLE_FIELDS``.
+
+    An RFC's table holds ``Amends`` alone, so no row is required here;
+    ``check_records.py`` reads it through this function.
+    """
     fields: dict[str, str] = {}
-    for line in section.splitlines():
+    for line in (_section(text, "Status") or "").splitlines():
         row = line.strip()
         if not (row.startswith("|") and row.endswith("|")):
             continue
@@ -171,13 +172,19 @@ def _table_meta(text: str) -> dict | None:
         mapped = _TABLE_FIELDS.get(cells[0].lower())
         if mapped is not None:  # skips header ("Field") and separator ("---") rows
             fields[mapped] = cells[1]
+    return fields
+
+
+def _table_meta(text: str) -> dict | None:
+    """Parse the key/value metadata table from the ``## Status`` section, or None."""
+    fields = status_rows(text)
     if "status" not in fields:
         return None
     return {
         "status": fields["status"],
-        "supersedes": _split_links(fields.get("supersedes", "")),
-        "superseded-by": _split_links(fields.get("superseded-by", "")),
-        "amends": _split_links(fields.get("amends", "")),
+        "supersedes": split_links(fields.get("supersedes", "")),
+        "superseded-by": split_links(fields.get("superseded-by", "")),
+        "amends": split_links(fields.get("amends", "")),
     }
 
 

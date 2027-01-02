@@ -4,6 +4,10 @@
 
 Accepted
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 ## Summary
 
 Add a `GraphBackend` that implements the `AsyncBackend` ABC against the

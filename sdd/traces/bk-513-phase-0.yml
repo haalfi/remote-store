@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=./_schema.yml
 id: BK-513
-title: "RFC-0032 Phase 0: class map, status records, Amends rows, and the .ignore test"
+title: "RFC-0032 Phase 0: class map, status records and Amends rows; .ignore failed its test"
 trigger: >-
   RFC-0032 was accepted for Phase 0: an RFC stated what it amends only in prose, no audit or research
   document had a status a script could read, and no file said which paths bind
@@ -11,6 +11,8 @@ audience:
   - contributor.tooling
 decisions:
   - sdd/decisions/ac1a29e5-148f-58a2-9c49-e1471566d702.jsonl
+discovery_followups:
+  - BUG-350
 orient:
   - items: [BK-346]
     verdict: constrains
@@ -96,3 +98,45 @@ phases:
         section: "How this file works / Completing work"
         read_type: reference
         extract: "The close sweep over sdd, one of the searches Phase 0's test scores"
+  - id: impl
+    name: "Test first, then build"
+    steps:
+      - file: sdd/rfcs/rfc-0032/phase0.py
+        section: "QUERIES"
+        read_type: reference
+        outcome: misleading
+        extract: >-
+          One run passed, but the close sweep found its sentinel because rg applied .ignore only sometimes.
+          Scoring each query once was my design; close_sweep.py repeats it, and the maintainer counted a fail
+      - file: sdd/BACKLOG.md
+        section: "How this file works / Completing work"
+        read_type: reference
+        outcome: misleading
+        extract: "The prescribed sweep printed nothing in some runs although matches exist: BUG-350"
+      - file: scripts/_trace_corpus.py
+        section: "StrictTraceLoader"
+        read_type: reference
+        extract: "Refuses a repeated YAML key, which would hide a superseded entry; reused for records.yml"
+      - file: scripts/check_repo_traps.py
+        section: "listed_files"
+        read_type: reference
+        extract: "Lists new files too, so a document without an entry fails before git add; reused"
+      - file: sdd/research/research-store-model-axioms.md
+        section: "Status"
+        read_type: reference
+        extract: "The one document that says in writing what superseded it, of 96 entries"
+      - file: sdd/rfcs/rfc-0024-spec-first-reset.md
+        section: "Impact"
+        read_type: reference
+        extract: "Its pause amends RFC-0017's D3, stated only there, so the Amends row names RFC-0017"
+  - id: verify
+    name: Verify
+    steps:
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Detailed checklist / Release & meta"
+        read_type: gate
+        extract: "Both presentations edited together; the new check follows DRIFT-RULES; the process budget fell"
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "PR validation gates"
+        read_type: gate
+        extract: "fast, docs-gate, the ID-set gate and the local-machine search"

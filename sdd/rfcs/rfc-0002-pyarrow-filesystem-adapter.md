@@ -4,6 +4,10 @@
 
 Accepted
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 ## Summary
 
 Implement a `StoreFileSystemHandler` in `ext/arrow.py` that wraps any `Store`

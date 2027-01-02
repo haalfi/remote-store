@@ -4,6 +4,10 @@
 
 Accepted
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 ## Summary
 
 Add `open_atomic()` to `Backend` and `Store`, returning a context manager that

@@ -4,6 +4,10 @@
 
 Accepted (implemented via ID-031)
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 ## Summary
 
 Remove the `io.BufferedReader` wrapper from `S3PyArrowBackend.read()` and add a

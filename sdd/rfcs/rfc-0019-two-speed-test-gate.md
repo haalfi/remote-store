@@ -11,6 +11,10 @@ code diffs still run the full suite: 72.6% of 106 code PRs fall back to FULL,
 and the median wall-clock share is 100%, against targets of at most 30% and
 50%. Both stop conditions fire.
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
 - **Where the fallback comes from.** D5's FULL row alone fires on 59 of the
   106 code PRs, through `pyproject.toml` and `.github/**`. Base modules every
   test reaches account for most of the rest. Any revision has to narrow those

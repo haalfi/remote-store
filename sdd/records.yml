@@ -1,0 +1,169 @@
+# Which paths bind, and the status of every audit and research document (RFC-0032 D1, D2).
+# Definitions: sdd/000-process.md, section Document types. Read and enforced by scripts/check_records.py.
+
+# The most specific entry wins. Two classes come from elsewhere: any CLAUDE.md is a rule, and a dossier under
+# sdd/backlog/ is a rule while an open item's Detail: line links it, and experience once only the done register does.
+classes:
+  rules:
+    - CHANGELOG.md
+    - CLAUDE.md
+    - CONTRIBUTING.md
+    - FEATURES.md
+    - .claude/
+    - .github/PULL_REQUEST_TEMPLATE.md
+    - sdd/*.md
+    - sdd/adrs/
+    - sdd/formal/
+    - sdd/observe/
+    - sdd/process-budget.json
+    - sdd/records.yml
+    - sdd/rfcs/
+    - sdd/specs/
+    - sdd/templates/
+    - sdd/traces/_schema.yml
+  experience:
+    - DEVELOPMENT_STORY.md
+    - sdd/BACKLOG-DONE.md
+    - sdd/audits/
+    - sdd/decisions/
+    - sdd/research/
+    - sdd/traces/
+  # Code, tests, user documentation, configuration and generated data: no record, so no class.
+  outside:
+    - .editorconfig
+    - .gitattributes
+    - .githooks/
+    - .github/
+    - .gitignore
+    - .pre-commit-config.yaml
+    - .python-version
+    - .readthedocs.yaml
+    - .test_durations_pass1
+    - CITATION.cff
+    - CODE_OF_CONDUCT.md
+    - LICENSE
+    - README.md
+    - SECURITY.md
+    - assets/
+    - benchmarks/
+    - codecov.yml
+    - context7.json
+    - docs-src/
+    - examples/
+    - infra/
+    - mkdocs.yml
+    - packaging/
+    - pyproject.toml
+    - scripts/
+    - sdd/backlogid.json
+    - src/
+    - tests/
+
+# An entry is superseded only where the document or its successor says so in writing:
+#   <path>: {status: superseded, by: <path of the successor>}
+# Every other entry is current, which claims no more than that no record replaces it.
+# Where a document's own Status line differs, this file governs: that line is frozen with the document.
+statuses: [current, superseded]
+
+# Folders of sdd/research/ that hold no document and that no research document links, with what each serves.
+companions:
+  bk-456-split: sdd/backlog/bk-456-split-spec-003.md
+  tla-poc: sdd/research/research-id-147b-tla-poc.md
+
+records:
+  sdd/audits/audit-001-adversarial-review.md: current
+  sdd/audits/audit-002-design-compliance.md: current
+  sdd/audits/audit-003-documentation.md: current
+  sdd/audits/audit-004-docs-structural-consistency.md: current
+  sdd/audits/audit-005-laziness-memory.md: current
+  sdd/audits/audit-006-docs-list-completeness.md: current
+  sdd/audits/audit-007-test-behavior-assertions.md: current
+  sdd/audits/audit-008-package-bugs.md: current
+  sdd/audits/audit-009-backend-specifics-visibility.md: current
+  sdd/audits/audit-010-ext-private-imports.md: current
+  sdd/audits/audit-011-docs-v023-gaps.md: current
+  sdd/audits/audit-012-docs-structure.md: current
+  sdd/audits/audit-013-docstring-style.md: current
+  sdd/audits/audit-014-grandfathered-tests-allow-list.md: current
+  sdd/audits/audit-015-spec-traceability.md: current
+  sdd/audits/audit-016-graph-backend-review.md: current
+  sdd/audits/audit-017-dev-process-gate-topology.md: current
+  sdd/audits/audit-018-ci-operations.md: current
+  sdd/audits/audit-019-azure-backend-review.md: current
+  sdd/audits/audit-020-sftp-roundtrips-correctness.md: current
+  sdd/audits/audit-021-contract-placement.md: current
+  sdd/audits/audit-022-gate-speed-strategies.md: current
+  sdd/audits/audit-023-kernel-migration-readiness.md: current
+  sdd/audits/audit-024-spec-003-052-053-design.md: current
+  sdd/audits/audit-025-op-01-record-review.md: current
+  sdd/research/bk-403-fast-gate/report.md: current
+  sdd/research/bk-403-phase-0/report.md: current
+  sdd/research/bk-485-op01-stream-spike/report.md: current
+  sdd/research/bk-511-op01-behaviour-classification/report.md: current
+  sdd/research/id-266-ci-wait/report.md: current
+  sdd/research/research-agent-workflow-substrate.md: current
+  sdd/research/research-appropriate-level-of-detail.md: current
+  sdd/research/research-arc42-evaluation.md: current
+  sdd/research/research-async-store-api-round2.md: current
+  sdd/research/research-async-store-api.md: current
+  sdd/research/research-azure-pyarrow-optimization.md: current
+  sdd/research/research-backend-contract-completeness.md: current
+  sdd/research/research-backend-path-authorities.md: current
+  sdd/research/research-backend-setup-guides.md: current
+  sdd/research/research-benchmark-suite-v2.md: current
+  sdd/research/research-bk-181-cassette-replay-poc.md: current
+  sdd/research/research-bk-181-s3-cassette-infeasibility.md: current
+  sdd/research/research-bk-198-paramiko-ssh-rsa-empirical.md: current
+  sdd/research/research-bk-283-example-replay-design.md: current
+  sdd/research/research-bk-289-concurrency-test-lane.md: current
+  sdd/research/research-bk-403-testmon-poc.md: current
+  sdd/research/research-bug-prevention-beyond-testing.md: current
+  sdd/research/research-code-abundance-goals-and-values.md: current
+  sdd/research/research-dagster-extension.md: current
+  sdd/research/research-decision-capture-at-dialog-time.md: current
+  sdd/research/research-depth-limited-listing.md: current
+  sdd/research/research-doc-content-longevity.md: current
+  sdd/research/research-docs-landing-page.md: current
+  sdd/research/research-ducklake-azure.md: current
+  sdd/research/research-example-testing.md: current
+  sdd/research/research-expectation-driven-review.md: current
+  sdd/research/research-fastapi-docs.md: current
+  sdd/research/research-feature-discoverability.md: current
+  sdd/research/research-google-docstring-migration.md: current
+  sdd/research/research-health-check.md: current
+  sdd/research/research-id-147-obs003-decomposition.md: current
+  sdd/research/research-id-147-tla-augmentation.md: current
+  sdd/research/research-id-147b-tla-poc.md: current
+  sdd/research/research-id-211-flat-ns-file-ancestor-precheck.md: current
+  sdd/research/research-id-230-benchmark-overhead-story.md: current
+  sdd/research/research-id-232-detail-placement-durability.md: current
+  sdd/research/research-inconsistency-detection-multi-artifact.md: current
+  sdd/research/research-key-model.md: current
+  sdd/research/research-llms-full-txt-tooling.md: current
+  sdd/research/research-logging-monitoring-tracing.md: current
+  sdd/research/research-lx-llms-context-tooling.md: current
+  sdd/research/research-medallion-dagster-showcase.md: current
+  sdd/research/research-observe-record-quality.md: current
+  sdd/research/research-openrouter-integration.md: current
+  sdd/research/research-operation-catalogue.md: current
+  sdd/research/research-readonly-http-backend.md: current
+  sdd/research/research-resolve-spec-proposal.md: current
+  sdd/research/research-retry-policy.md: current
+  sdd/research/research-s3-boto3-poc.md: current
+  sdd/research/research-s3-error-mapping-fidelity.md: current
+  sdd/research/research-seekable-read.md: current
+  sdd/research/research-sftpgo-comparison.md: current
+  sdd/research/research-spec-design.md: current
+  sdd/research/research-spec-faithfulness.md: current
+  sdd/research/research-spec-first-reset.md: current
+  sdd/research/research-spec-kit-comparison.md: current
+  sdd/research/research-sqlalchemy-backend.md: current
+  sdd/research/research-store-api-refinement.md: current
+  sdd/research/research-store-config.md: current
+  sdd/research/research-store-middleware-architecture.md: current
+  sdd/research/research-store-model-axioms.md: {status: superseded, by: sdd/specs/051-store-tree.md}
+  sdd/research/research-testing-best-practices.md: current
+  sdd/research/research-token-spend-kernel-deliveries.md: current
+  sdd/research/research-token-spend-means.md: current
+  sdd/research/research-v1-communication-plan.md: current
+  sdd/research/token-usage/report.md: current

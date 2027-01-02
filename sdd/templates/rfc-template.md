@@ -4,6 +4,13 @@
 
 Draft | Under Review | Accepted | Rejected | Superseded by RFC-XXXX
 
+| Field | Value |
+| --- | --- |
+| Amends | — |
+
+`Amends` holds the bare IDs of the RFCs and ADRs this one amends (e.g.
+`RFC-0024, ADR-0033`), or `—` when none. Name the clauses in prose below it.
+
 ## Summary
 
 One-paragraph description of the proposal.
