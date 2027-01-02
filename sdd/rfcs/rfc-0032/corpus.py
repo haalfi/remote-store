@@ -47,10 +47,10 @@ reads the files ``git ls-files`` lists, so an untracked file in the checkout
   ``.ignore``.
 * ``schema_path_references``: tracked files outside ``sdd/traces/`` naming
   ``traces/_schema.yml``, and the occurrences, split three ways: files a
-  Phase 0 move edits; files kept as written (``KEPT``: research, audits,
-  decision logs, ADRs, the done register, the development story); and RFC
-  bodies, which Open Question 2 decides (an RFC's ``.py`` evidence script is
-  code, so it counts as edited). ``schema_path_code_sites``: lines that
+  Phase 0 move touches (``test_tokkit.py`` keeps its old-path case and gains a
+  twin); files kept as written (``KEPT``: research, audits, decision logs, ADRs,
+  the done register, the development story); and RFC bodies, kept as written too
+  (an RFC's ``.py`` evidence script is code, so it counts as edited). ``schema_path_code_sites``: lines that
   build the path from parts (``"traces" / "_schema.yml"`` or ``TRACES_DIR /
   "_schema.yml"``), which the literal count cannot see and which break first.
   ``schema_path_links``: Markdown links to the path in kept records, which
@@ -64,8 +64,8 @@ reads the files ``git ls-files`` lists, so an untracked file in the checkout
   D1 map (``RULES``, ``EXPERIENCE``) nor its outside list (``OUTSIDE``) names.
   ``none`` is the expected line; a path added later shows up here.
 
-This RFC's own files (``sdd/rfcs/rfc-0032*``), and the trace and decision log
-of the work that wrote it (``SELF_RECORDS``), are left out of every count, so
+This RFC's own files (``sdd/rfcs/rfc-0032*``), and the traces and decision logs
+of the work that wrote it and built its Phase 0 (``SELF_RECORDS``), are left out of every count, so
 the figures describe the corpus the RFC is about, not the RFC.
 """
 
@@ -84,6 +84,8 @@ SELF = "sdd/rfcs/rfc-0032"
 SELF_RECORDS = {
     "sdd/traces/bk-513-rules-and-experience-rfc.yml",
     "sdd/decisions/0c67f6d6-139f-5ad4-b0a3-36eba576abb8.jsonl",
+    "sdd/traces/bk-513-phase-0.yml",
+    "sdd/decisions/ac1a29e5-148f-58a2-9c49-e1471566d702.jsonl",
 }
 EXTS = {".md", ".yml", ".yaml"}
 
@@ -273,11 +275,11 @@ def links_and_tools() -> None:
     print(f"rg_in_scripts_and_ci: {len(runs)} files outside comments; in comments only: {sorted(comments - runs)}")
     refs = {p: read(p).count("traces/_schema.yml") for p in tracked_files() if not p.startswith("sdd/traces/")}
     refs = {p: n for p, n in refs.items() if n}
-    groups = {"edited": {}, "kept as written": {}, "RFCs (Open Question 2)": {}}
+    groups = {"edited": {}, "kept as written": {}, "RFC bodies, kept too": {}}
     for p, n in refs.items():
         # An RFC's evidence script is code that runs at the working tree, so the move edits it.
         rfc_body = p.startswith("sdd/rfcs/") and not p.endswith(".py")
-        key = "kept as written" if under(p, KEPT) else "RFCs (Open Question 2)" if rfc_body else "edited"
+        key = "kept as written" if under(p, KEPT) else "RFC bodies, kept too" if rfc_body else "edited"
         groups[key][p] = n
     split = "; ".join(f"{k} {len(g)} files, {sum(g.values())}" for k, g in groups.items())
     print(f"schema_path_references: {len(refs)} files, {sum(refs.values())} occurrences: {split}")

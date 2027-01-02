@@ -1178,8 +1178,8 @@ CHANGELOG the release body is built from — say what is actually true.
   Rules (specs, accepted decisions, process docs) and experience (traces, decision logs, research,
   audits) share one search space; amendment has a fixed form only in ADRs, and the rule in force
   is assembled by hand from amendment chains. [RFC-0032](rfcs/rfc-0032-rules-and-experience.md)
-  (Draft) splits the two and phases access to each; Phase 1 needs BUG-325 and BK-420.
-  Open decision: accept Phase 0 (class map, status records, `.ignore`).
+  splits the two and phases access to each. Phase 0 (class map, status records, `.ignore`) is
+  accepted; Phase 1 needs BUG-325 and BK-420. Open decision: the rule each later phase runs under.
 
 ---
 

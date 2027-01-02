@@ -2,20 +2,34 @@
 
 ## Status
 
-Draft. **This RFC seeks approval for Phase 0 only**: classing the corpus into
-rules and experience, the `Amends` field of an ADR for every RFC and a
-status record for every audit and research document, and an `.ignore` file under the decision rule in
-[§ Phases](#phases). Phases 1 to 5 are proposed here so the design is judged
-whole; each runs only after an amendment fixes its decision rule, as
-[RFC-0020](rfc-0020-ship-token-interventions.md) did for its Phase 0. Tracked
-as **BK-513**. Scope, the amendment model, the place of retrieval and the
-evidence's home were decided in decision log
-`sdd/decisions/0c67f6d6-139f-5ad4-b0a3-36eba576abb8.jsonl`. Every figure
-below is measured at the commit that last changed it and names its derivation:
-`[corpus: key]` and `[experience: key]` are lines printed by [`rfc-0032/corpus.py`](rfc-0032/corpus.py) and
+Accepted, 2027-01-02, by the maintainer, **for Phase 0 only**: classing the
+corpus into rules and experience, the `Amends` field of an ADR for every RFC and
+a status record for every audit and research document, and an `.ignore` file under
+the decision rule in [§ Phases](#phases). Phases 1 to 5 are proposed here so the
+design is judged whole, and bind nothing yet; each runs only after an amendment
+fixes its decision rule, as [RFC-0020](rfc-0020-ship-token-interventions.md) did
+for its Phase 0. Tracked as **BK-513**. Scope, the amendment model, the place of
+retrieval and the evidence's home were decided in decision log
+`sdd/decisions/0c67f6d6-139f-5ad4-b0a3-36eba576abb8.jsonl`.
+
+**Amended at acceptance**, after an unprimed review of the merged draft; decision
+log `sdd/decisions/ac1a29e5-148f-58a2-9c49-e1471566d702.jsonl`:
+
+- **Phase 0's rule can fail.** `.ignore` is scored before any search is fixed,
+  against thresholds set here; the draft fixed each miss first and scored it after.
+- **`sdd/records.yml` is specified** (D1, D2): it holds the class map, the status
+  vocabulary and the companion folders, and one lint reads it.
+- **Open Questions 1, 2, 3 and 5 are answered**; 4 stays open for Phase 2.
+- **Corrected:** which scripts the schema move edits, the claim that one parser
+  already reads both tables, the unit of two byte figures, and a reason for
+  leaving audits and research out of `.ignore` that no record supports.
+
+Every figure below is measured at the commit that last changed it and names its
+derivation: `[corpus: key]` and `[experience: key]` are lines printed by
+[`rfc-0032/corpus.py`](rfc-0032/corpus.py) and
 [`rfc-0032/experience.py`](rfc-0032/experience.py), which leave out this
-RFC's own files, trace and decision log; `[outcomes]` is
-`hatch run report-trace-outcomes`, which counts this RFC's trace; `[report § n]` is
+RFC's own files, traces and decision logs, Phase 0's included; `[outcomes]` is
+`hatch run report-trace-outcomes`, which counts its traces; `[report § n]` is
 [`research/token-usage/report.md`](../research/token-usage/report.md).
 
 ## Summary
@@ -30,8 +44,8 @@ process docs, skills, the open backlog) and **experience** (what work met:
 traces, decision logs, research, audits, the done register). It then gives
 each half the access it needs: exact, generated views for rules, and lookup and
 later search for experience; a broad search skips only traces and decision
-logs. Six phases, each with a measure and a decision
-rule fixed before it runs; acceptance approves Phase 0.
+logs. It comes in six phases, and what a phase tests runs only under a decision
+rule fixed before it; acceptance approves Phase 0.
 
 ## Motivation
 
@@ -107,9 +121,9 @@ sit in every search an agent runs.** The traces hold 467,500 words in 462 files
 `src/` and `tests/` in all [corpus: volume]. Agents seldom read them: 108 of
 7,101 trace steps read another trace, 15 a decision log
 [experience: trace_steps_reading_traces, trace_steps_reading_decisions]. The
-decision logs hold 4,820,126 bytes [experience: decision_logs], of which
-question objects carried by events are 3,721,342 and the distinct ones
-1,218,697 [experience: question_bytes]: each question is stored three times.
+decision logs hold 4,839,981 bytes [experience: decision_logs], of which
+question objects carried by events are 3,728,668 and the distinct ones
+1,221,094 [experience: question_bytes]: each question is stored three times.
 86 of 1,323 answers are free text rather than an offered option
 [experience: answered_questions, free_text_answers], and only those record the
 maintainer's own words rather than a choice.
@@ -139,7 +153,11 @@ experience reachable without letting it answer a question about rules.
 
 **A record is a rule if it binds work started today; it is experience if it
 records what work met.** The class follows the path, so no file declares it,
-with one derived exception: a dossier follows its item's register.
+with two exceptions a script derives: a dossier follows its item's register, and
+a `CLAUDE.md` is a rule wherever it sits. The map's one copy is the `classes`
+section of `sdd/records.yml`, which the lint reads (D2);
+[`000-process.md` § Document types](../000-process.md#document-types) gets the
+two definitions and a link to it. The table below is the map as accepted.
 
 | Class | Paths | Read how | In `.ignore` |
 | --- | --- | --- | --- |
@@ -161,13 +179,14 @@ reclasses its dossier. Even an open dossier's prescription stays advisory
 ([`BACKLOG.md` § How this file works](../BACKLOG.md#how-this-file-works)).
 
 Outside the map, and left alone here: code, tests, user documentation,
-repository and tool configuration, and generated data. That is `src/`,
+repository and tool configuration, and generated data, a `CLAUDE.md` inside
+them excepted. That is `src/`,
 `tests/`, `scripts/`, `docs-src/`, `examples/`, `benchmarks/`, `infra/`,
 `packaging/`, `assets/`, `.githooks/`, `.github/` except its pull-request
 template, `sdd/backlogid.json` (generated from the backlog), `README.md`,
 `SECURITY.md`, `CODE_OF_CONDUCT.md` and the root configuration files
 (`pyproject.toml`, `.pre-commit-config.yaml`, `mkdocs.yml`, the `.ignore` Phase 0
-adds, and the rest that `corpus.py` lists in `OUTSIDE`). No tracked top-level
+adds, and the rest, which the `classes` section lists as outside the map). No tracked top-level
 or `sdd/` entry falls outside all three lists [corpus: unclassed_paths];
 `sdd/records.yml` and `.ignore` are classed before they exist, so that stays
 true once Phase 0 ships. `sdd/records.yml` is a rule because a status it
@@ -189,7 +208,7 @@ the folder found only the schema and no trace, which breaks the explicit-path
 access this class promises. So the Phase 0 PR that ships `.ignore` also moves
 the schema to `sdd/templates/trace-schema.yml`, a rules path the map already
 covers and the folder that holds the shape an authored record takes (decided
-in this RFC's decision log). It edits 51 references in 27 tracked files
+in this RFC's decision log). It touches 51 references in 27 tracked files
 [corpus: schema_path_references], among them
 [`rfc-0016-measure.py`](rfc-0016-measure.py), an RFC's evidence script that
 reads the schema at the working tree by default and so is code, not an RFC
@@ -198,19 +217,28 @@ revision before the move. It also edits 11 code sites in 5 files that build the
 path from parts, such as `TRACES_DIR / "_schema.yml"` in
 `scripts/check_traces.py`, which no text search for the path finds and which
 fail first [corpus: schema_path_code_sites]. Another 40 in 17 files sit in
-records the process keeps as written (research, the done register). Two of
-those 17 are research scripts in `research/token-usage/`, `surface.py` and
-`workitems.py`; two more there, `tokkit.py` and `trace_corpus.py`, spell the
-path as an escaped regex the literal count does not see (a Grep for
-`traces/_schema\.yml`), so 19 kept files name it in all. The four scripts
-read git history at fixed dates or classify recorded sessions, where the old
-path is the right one, so they stay as written. Two lines in the kept records carry a Markdown link to it, which `scripts/docs/check_links.py` (and
+records the process keeps as written (research, the done register).
+**A script still run on new data accepts both paths; one that reads a fixed
+past keeps the old one.** In `research/token-usage/`, `tokkit.py` classifies
+sessions recorded on either side of the move and `trace_corpus.py` reads the
+working tree's traces, so both gain the new path beside the old. Each spells it
+as an escaped regex the literal count does not see (a Grep for
+`traces/_schema\.yml`). The case in `tests/scripts/test_tokkit.py` that pins the
+old path, one of the 51, stays and gains a twin for the new. `surface.py` sizes
+files at fixed dates and `workitems.py` reads recorded extracts, so those two
+stay as written. Two lines in the kept records carry a Markdown link to it, which `scripts/docs/check_links.py` (and
 `check_docs_framework.py` G-05) fails once their target is gone
 [corpus: schema_path_links]. Their targets are corrected as a factual
 correction, the one edit [`000-process.md` § Document types](../000-process.md#document-types)
 allows a research document, and the done register's entry is treated alike;
-the prose mentions keep the old path, which is the move's cost. The other 7,
-in 4 RFC bodies, follow Open Question 2's answer. Without `.ignore` the schema stays
+the prose mentions keep the old path, which is the move's cost. So do the other
+7, in 4 RFC bodies: each says what was read or built at that path, RFC-0020's
+being a recorded `git log` derivation, and whether an RFC binds (Open Question 2)
+does not turn a record of the past into a pointer. 12 traces open with a
+`yaml-language-server` comment naming `_schema.yml` beside them (`git grep
+'schema=.*_schema.yml' -- sdd/traces`); a trace is never rewritten, so an editor
+stops validating those, and no gate reads the comment. The schema's own
+`$id` moves with it. Without `.ignore` the schema stays
 where it is, classed as a rule by the map's entry for it.
 
 **Class decides authority; `.ignore` decides only what a broad search skips.**
@@ -219,11 +247,8 @@ one, the delegation binds and the cited section binds through it: for example,
 [`/rvw-pr`](../../.claude/skills/rvw-pr/SKILL.md) Step 2 binds a prose finding
 to the form [research § 9.4](../research/research-appropriate-level-of-detail.md)
 gives, and the [ADR template](../templates/adr-template.md) names a research
-document the source of truth for its gate. Research and audits also hold `rg`
-derivations run from the repo root, for example
-[audit-023](../audits/audit-023-kernel-migration-readiness.md)'s
-`rg "raise InvalidPath"`, and an audit is never edited after writing, so it
-could not gain `--no-ignore-dot`. So `.ignore` lists only `sdd/traces/` and
+document the source of truth for its gate. A broad search must therefore still
+reach research and audits. So `.ignore` lists only `sdd/traces/` and
 `sdd/decisions/`. They hold the bulk M3 measures, and the scripts that read
 them open them by path rather than by `rg` [corpus: rg_in_scripts_and_ci].
 
@@ -232,7 +257,8 @@ binds nothing, which its status term already records (D2). A search of the rules
 for "records, not instructions", "historical reference", "point-in-time",
 "never rewritten", "history conflict", "not contracts" and "spec governs"
 finds three statements classing `sdd/rfcs/` as records, and Phase 0 amends
-each to the answer to Open Question 2. They are the *Authority direction amended* trigger in both
+each to say that an accepted RFC binds as far as its Status says, and yields to a
+spec, an ADR or a process doc it disagrees with (Open Question 2). They are the *Authority direction amended* trigger in both
 presentations of the ripple-check table in `sdd/CLAUDE-REFERENCE.md`, which
 must stay in parity: the Pre-work index row skips `sdd/rfcs/` as "records, not
 instructions", and the Detailed checklist row skips it as point-in-time. The
@@ -246,8 +272,7 @@ asks what binds work started today. And it finds
 [`000-process.md` § Attribution inside the intent domain](../000-process.md#attribution-inside-the-intent-domain) item 4,
 "ADRs and RFCs record decisions, not contracts", where a spec governs either
 on what the system must do. D1 keeps that order: class says a record may
-bind, and inside the rules class a spec outranks an ADR or RFC. It bounds
-Open Question 2's answer, since an RFC body that binds still yields to a spec.
+bind, and inside the rules class a spec outranks an ADR or RFC.
 
 **A trace is never rewritten, so a renamed ripple-check row leaves old trace
 `section:` strings as written.** The Detailed checklist's *Authority direction
@@ -269,7 +294,8 @@ either way. Shell `rg` honours `.ignore` too, and `--no-ignore-dot` turns that
 off; Grep has no such switch, so a Grep that must reach an ignored folder is
 given it as its path. Grep is the search
 [`CLAUDE-REFERENCE.md` § GitHub PR I/O split](../CLAUDE-REFERENCE.md#github-pr-io-split)
-tells a session to use locally, so Phase 0's measure covers both.
+tells a session to use locally, so Phase 0's test runs each query with the tool
+its text names.
 
 ### D2. Status and amendment, machine-readable
 
@@ -280,7 +306,14 @@ table ([`gen_adr_digest.py`](../../scripts/gen_adr_digest.py) already parses
 it). RFCs, whose Status section is maintained as they are amended, keep the
 status term that opens it, which DOCFRAME-010's reader and R3 already use,
 and gain after that line a one-row table in the ADR table's form, `| Amends
-| … |`, so one parser reads both. The ADR table's other rows stay out: an
+| … |`. `gen_adr_digest.py` returns nothing for a table without a `Status` row
+(`_table_meta`), so Phase 0 splits its row reader out, and the digest and the
+lint share it. The cell holds record IDs, `RFC-NNNN` or `ADR-NNNN`, or `—` when
+the RFC amends no record. A change to a process or research document is not an
+edge between records and stays in the Status prose. An amendment stated only in
+an RFC's body counts: RFC-0024's pause amends RFC-0017's D3 (its § Impact), and
+RFC-0017's Status records the pause without an `Amended by` note, so the lint
+reports it. The ADR table's other rows stay out: an
 RFC's successor already has a home, its status line reading `Superseded by
 RFC-XXXX` in the template's vocabulary, and a `Superseded by` cell would give
 the fact a second home nothing compares (R3 reads the keyword only). The item
@@ -296,8 +329,11 @@ so the table has one place and the lint reads one form.
 An audit
 is never edited after writing and research only to correct a fact
 ([`000-process.md` § Document types](../000-process.md#document-types)), so
-their records live in one registry, `sdd/records.yml`: status from a fixed
-vocabulary and what superseded it. Where a research document's own
+their records live in one registry, `sdd/records.yml`: a status, `current` or
+`superseded`, and for the second the path of what superseded it. **An entry is
+`superseded` only where the document or its successor says so in writing**;
+every other entry is `current`, which claims no more than that no record
+replaces it. Where a research document's own
 free-text `**Status:**` field says otherwise, the registry governs: the field
 is frozen with the document and cannot follow a later supersession, which is
 the reason the registry exists. A
@@ -307,19 +343,32 @@ top-level document linking into it; one registry entry covers the folder. A
 subfolder a top-level document links into and that has no `report.md` is that
 document's companion (§ Document types) and gets no entry. That gives 71
 documents, 65 files and 6 folders, and 5 companions [corpus:
-research_documents]. Two subfolders have neither an entry file nor a link;
-Phase 0 registers each as a companion of the document it serves, or as a
-document with an entry written for it. A
-lint fails on a record without an entry, an entry without a record, a value
-outside the vocabulary, or an `Amends` target that does not exist. RFC status
-stays R3's: the lint reads an RFC's table and leaves its status term to the
-check that owns it. No `Amended
-by` field is added: a reader that needs it derives it from the `Amends`
-fields. The hand-written notes amended records already carry (M2) stay as
-written, and the same lint reports each note no `Amends` field backs and each
-`Amends` target that carries no note, reading a note's record ID across a
-line break (ADR-0014's wraps). A report, not a failure, because closing
-a gap may mean editing an accepted ADR (Open Question 1).
+research_documents]. Two subfolders have neither an entry file nor a link, so
+the registry's `companions` section names what each serves, which need not be a
+research document: `tla-poc` serves `research-id-147b-tla-poc.md`, which names it
+in prose, and `bk-456-split` BK-456's dossier.
+
+**One lint, `scripts/check_records.py`, reads the registry and every `Amends`
+row, and the registry or the amending record is the side that governs.** It runs
+in `lint` and in `docs-gate`, because a diff of `sdd/` alone skips every test job
+(`check_sdd_index.py` states why). It fails, naming the file, on:
+
+- an audit or research document without an entry, or an entry without its document;
+- a value outside the vocabulary, or a `superseded` entry whose successor does
+  not exist;
+- a research subfolder that is neither a document nor a companion;
+- an RFC without an `Amends` row, or an `Amends` target that does not exist;
+- a tracked path the map leaves unclassed, and a `CLAUDE.md` under a folder
+  `.ignore` lists (D4).
+
+RFC status stays R3's: the lint reads an RFC's table and leaves its status term
+to the check that owns it. No `Amended by` field is added: a reader that needs it
+derives it from the `Amends` fields. The hand-written notes amended records
+already carry (M2) stay as written, and the same lint reports each note no
+`Amends` field backs and each `Amends` target that carries no note, reading a
+note's record ID across a line break (ADR-0014's wraps). A report, not a failure,
+because closing a gap means editing an accepted ADR, which Rule 4 forbids until
+Phase 3 adds its exception (Open Question 1).
 
 ### D3. A brief per item
 
@@ -353,8 +402,9 @@ adds is the whole chain in one file: a reader of the eight `/ship` records
 gets the amended clauses of all of them, ordered across records, with RFC
 amendments placed at the clause rather than in a Status section. A `--check`
 gate fails when a view and its `Amends` fields disagree, as the one for
-`sdd/adrs/DIGEST.md` does. Amended records are not edited for it (ADR
-immutability, [`000-process.md` Rule 4](../000-process.md#rules)). The
+`sdd/adrs/DIGEST.md` does. The view edits no amended record: Rule 4's
+exception (Open Question 1) allows a hand-written note at the clause, and the
+amended text itself stays frozen ([`000-process.md` Rule 4](../000-process.md#rules)). The
 `/ship` paragraph of `CLAUDE.md` then points at the view instead of asking
 each reader to walk the chain. With the view in place, `CLAUDE.md` is cut to its invariants, and
 procedure that binds one area moves into a `CLAUDE.md` in that area's
@@ -408,27 +458,58 @@ cited section is found. It runs as an optional extra, outside every gate.
 <a id="phases"></a>
 ## Phases
 
-**Each phase delivers one part, runs only under a decision rule fixed before
-it starts, and can stop the RFC there.** Phase 0's rule is fixed here; the
-others are fixed by an amendment to this RFC before they run.
+**Each phase delivers one part and can stop the RFC there; what it tests runs
+only under a decision rule fixed before it starts.** In Phase 0 that is
+`.ignore` and the schema move. The class map, `sdd/records.yml`, the `Amends`
+rows, the lint and the amended statements are approved outright: their check is
+the lint and its tests, not a measure. The other phases' rules are fixed by an
+amendment to this RFC before they run.
 
 | Phase | Delivers | Measure | Decision rule |
 | --- | --- | --- | --- |
-| 0 | D1 class map, the statements D1 amends (three on `sdd/rfcs/`, three on renamed rows), D2 RFC `Amends` rows (RFC-0005 to 0007 first converted to the template form) and `sdd/records.yml` with its lint, `.ignore` with the trace schema moved to `sdd/templates/trace-schema.yml` and the two kept links to it corrected | (a) A query set fixed in the Phase 0 PR's first commit, before `.ignore` exists: the searches the Detailed checklist's rows prescribe, and a ripple search for one renamed ID, path, script and ripple-check row each. Each query whose task covers `sdd/traces/` or `sdd/decisions/` gets an uncommitted sentinel file seeded in each that it must find, so reach is tested whether or not a real hit exists (the *Local-machine reference* gate finds one in a trace only when a trace leaks); the measure is the sentinels missed with `.ignore` in place. (b) Every recorded derivation whose search root contains either path (no path named means the repo root), in any record, frozen ones included, enumerated by command in the PR: `rg` commands, and Claude Code Grep searches a record states in prose, such as "(Grep over the repo)" | `.ignore` and the schema move ship if (a) no sentinel is missed once each query that missed one has gained an explicit path in the row that prescribes it, and (b) each enumerated derivation in an editable record gains an explicit path in the same PR (for `rg`, `--no-ignore-dot` also serves; Grep has no such switch, so a Grep derivation gains a search given each folder), and each in a frozen record is listed in a comment in `.ignore` with the remedy its tool needs to re-run. Otherwise D1 and D2 ship, the schema stays where it is, and `.ignore` returns to this RFC as Draft |
+| 0 | D1 class map in `sdd/records.yml`, the statements D1 amends (three on `sdd/rfcs/`, three on renamed rows), D2 RFC `Amends` rows (RFC-0005 to 0007 first converted to the template form), the status records and their lint; `.ignore` with the trace schema moved to `sdd/templates/trace-schema.yml` and the two kept links to it corrected | [§ Phase 0's test](#phase-0-test) | `.ignore` and the schema move ship unless one of the three stop conditions in [§ Phase 0's test](#phase-0-test) holds; then the schema stays where it is and `.ignore` returns to this RFC as Draft |
 | 1 | D3 brief, with D2's `Amends` chains until Phase 3 adds D4's views | Search-and-reread cycles per delivery by [BK-414's dossier](../backlog/bk-414-sdd-lookup.md) method; related-item findings in review that the brief did not list | Fixed after [BK-420](../BACKLOG.md) reports, since the brief builds on the tool it measures |
 | 2 | D6 | Trace steps reading a decision log that `decision-find` answers (question, options and answer found); the October to November drop explained | Fixed after the drop is explained |
 | 3 | D4 view, `CLAUDE.md` invariants | Negative-tag rate of the steps citing `CLAUDE.md` or an amended ADR, the files D4 changes or replaces for a reader (the method of [experience: negative_tag_rate, routing_doc_tags]), against their rate at Phase 3's start and the corpus rate, so exposure is not read as failure | Fixed at Phase 3's start |
 | 4 | D5 registry and budget offsets | Process-budget trend; prose share of review findings (`ship-report`) | Fixed at Phase 4's start |
 | 5 | D7 pilot | Cited-section recall per method on the fixed question set | Adopt only if it beats grep and lookup, and never cites a rules-class path |
 
-Phase 0's rule cannot reach searches no record writes down, such as an agent's
-own during a ripple check: (a) samples them through the searches the checklist
-prescribes, and the rest is the risk an accepted Phase 0 takes. The
-renamed-row query is judged against the table as D1 amends it: a trace is never
-rewritten, so a rename's task does not cover `sdd/traces/` and the query gets
-no sentinel there. The preamble that
-said otherwise is amended in the PR's first commit, the one that fixes the
-query set.
+<a id="phase-0-test"></a>
+### Phase 0's test
+
+**`.ignore` is scored on the searches the rules text prescribes, as they stand,
+before any of them is fixed.** The query set is committed before `.ignore`
+exists, with the command that enumerated it, and then not changed. It is every
+search that `CLAUDE.md`, a process doc in `sdd/*.md`, a skill or an agent file
+tells its reader to run and whose root contains `sdd/traces/` or
+`sdd/decisions/`, each with its placeholders filled by one committed value.
+
+- **Reach.** A query whose task covers one of the two folders gets a sentinel
+  file seeded in that folder, of a type the query reads. It runs first without
+  `.ignore`, where it must find the sentinel or is not a valid query, and then
+  with it; the second run scores. A query whose task excludes the folders, such
+  as the *Authority direction amended* row, gets no sentinel, and nor does a
+  rename, since a trace is never rewritten (D1).
+- **Benefit.** For every query in the set, the share of the files it hits that
+  lie in the two folders, without `.ignore`.
+
+**`.ignore` does not ship if any of these holds:**
+
+1. more than one query misses its sentinel in the scoring run;
+2. a query that missed still misses after the text that prescribes it gains an
+   explicit path or `--no-ignore-dot`;
+3. the median share is under 25%, so hiding the folders would save a search
+   little.
+
+The two thresholds are the maintainer's choice, not derived from a measurement.
+A pass leaves work, not a further test: the PR enumerates by command the recorded
+`rg` derivations whose root contains either folder, adds `--no-ignore-dot` to
+those in text that is still edited, and has `.ignore` state in a comment how to
+re-run one in a record kept as written. A Grep that a record states in prose has
+no form a command can enumerate, so the same comment covers it (Grep is given the
+folder as its path). What the test cannot reach is a search no text prescribes,
+such as an agent's own during a ripple check; that is the risk an accepted Phase
+0 takes.
 
 ## Alternatives Considered
 
@@ -472,7 +553,7 @@ PR.**
 
 - **Public API:** none; `__all__` is untouched.
 - **Backwards compatibility:** non-breaking for users. For contributors, Phase
-  0 adds a lint over `sdd/rfcs/`, `sdd/audits/`, `sdd/research/` and
+  0 adds `scripts/check_records.py` over `sdd/rfcs/`, `sdd/audits/`, `sdd/research/` and
   `sdd/records.yml`, an `Amends` row to the RFC template after its status
   line (D2), a pointer from
   [`000-process.md` § Document types](../000-process.md#document-types) to
@@ -481,7 +562,8 @@ PR.**
   ripple-check table's three rename instructions for trace `section:`
   strings, converts RFC-0005 to 0007 to the template's Status form, and, with
   `.ignore`, moves the trace schema to `sdd/templates/trace-schema.yml`,
-  correcting the two links to it in kept records (D1). Phase 2 adds a reader and amends nothing in RFC-0018; Phase 3 edits
+  correcting the two links to it in kept records (D1). What that adds to the
+  always-read process files is a recorded process-budget raise. Phase 2 adds a reader and amends nothing in RFC-0018; Phase 3 edits
   `CLAUDE.md`.
 - **Performance:** none at runtime. A broad Grep skips `sdd/traces/` and
   `sdd/decisions/` once `.ignore` ships.
@@ -494,30 +576,34 @@ PR.**
 
 ## Open Questions
 
-**Five questions stay open; each names the phase that must answer it.**
+**One question stays open, for Phase 2; the other four were answered at
+acceptance.**
 
-1. **Clause addresses and Rule 4.** D4 needs an address per amended clause.
-   The ADR notes of M2 are such addresses already, but each is an edit to an
-   accepted ADR, which Rule 4's text forbids ("supersede an Accepted ADR,
-   never edit it"), and no process document or template provides for the note
-   (a search of `sdd/*.md` and `sdd/templates/` for "Amended by" finds one
-   prose mention, in `BACKLOG-DONE.md`). Phase 3 either makes the note an
-   explicit exception to Rule 4, which D4 then builds on, or keeps Rule 4 as
-   written, and the address becomes a heading path.
-2. **The body of an accepted RFC.** Is it a rule in itself, or only through
-   the specs and ADRs it produced and D4's view? Phase 0, because the three
-   statements D1 finds classing `sdd/rfcs/` as records are amended to its
-   answer, and the move's 7 references in 4 RFC bodies follow it.
-3. **`sdd/observe/`.** Classed as rules here, because records feed specs and
-   the ground register binds. Its records also read as experience; Phase 0
-   confirms or splits the path.
-4. **The dialog drop.** How much do BK-486's exclusions (housekeeping dialogs,
-   events held in `.pending/`) and logs on unmerged branches explain, and is
-   the rest fewer interactive sessions or a capture gap in some session kind?
-   Phase 2, first step.
-5. **Glob.** Glob ignores `.ignore`, so a file listing still names experience
-   files. Acceptable, since listing reads no content; Phase 0 records whether a
-   trace shows otherwise.
+1. **Clause addresses and Rule 4. Answered:** Rule 4 gains one exception, an
+   `Amended by` note added at the amended clause of an accepted ADR, with nothing
+   else changed. The notes of M2 become legal and are the addresses D4 needs.
+   Phase 3 amends Rule 4; until then Phase 0's lint only reports the two missing
+   notes.
+2. **The body of an accepted RFC. Answered:** it binds as far as its Status says,
+   and a spec, an ADR or a process doc wins where they disagree. Practice already
+   reads it so: RFC-0024's R1 is headed "D1 to D11 are binding", and
+   `000-process.md` Rules 3 and 5 cite RFC-0024, RFC-0025 and RFC-0031 as their
+   authority.
+3. **`sdd/observe/`. Answered:** rules, unsplit. A frozen record governs the spec
+   written from it, and an input file says in its own opening that it "binds
+   nothing until the session decides it", as a Draft RFC's status does.
+4. **The dialog drop. Open, for Phase 2's first step.** How much do BK-486's
+   exclusions (housekeeping dialogs, events held in `.pending/`) and logs on
+   unmerged branches explain, and is the rest fewer interactive sessions or a
+   capture gap in some session kind? The work fell too: master took 133, 14 and 2
+   commits in October, November and December 2026 (`git rev-list --count
+   --since=<first> --until=<next first> 38fd260`, UTC months) against 740, 57 and
+   2 dialogs, this RFC's own left out [experience: dialogs_by_month]. Two falls side by side do not show
+   that no session went unrecorded.
+5. **Glob. Answered:** acceptable. Glob ignores `.ignore`, so a file listing still
+   names experience files, but listing reads no content, and no trace step that
+   mentions Glob reports being misled by a listing (every step containing the word,
+   read at `38fd260`).
 
 ## References
 
