@@ -36,7 +36,9 @@ orient:
       RFC-0018 § Summary keeps "the dialog verbatim" in sdd/decisions/<session_id>.jsonl with three
       readers (trace, check_traces.py, /pr); D2 governs the format and _schema.yml § decisions says a
       log is never edited to match a trace. Compaction therefore amends D2 for new events only, and
-      BK-397's pending step 3 (/pr Decisions section) stays with BK-397.
+      BK-397's pending step 3 (/pr Decisions section) stays with BK-397. (Superseded in PR #1219
+      round 6: the answered event's content is D1's, "verbatim, not parsed"; compaction was dropped,
+      so D6 amends nothing in RFC-0018 and the constraint now binds only its reader.)
   - items: [BK-420, BUG-325]
     verdict: constrains
     evidence: >-
@@ -124,7 +126,9 @@ phases:
       - file: sdd/rfcs/rfc-0018-decision-capture-at-dialog-time.md
         section: "Status, Summary, D2"
         read_type: gate
-        extract: "Logs are verbatim and append-only; D2 owns the format, so compaction amends D2"
+        extract: >-
+          Logs are verbatim and append-only; D2 owns the format, so compaction amends D2 (misread:
+          D1 fixes what an answered event holds, found in round 6; my miss, not the RFC's)
         outcome: ok
       - file: sdd/rfcs/rfc-0020-ship-token-interventions.md
         section: "Status, Summary"
@@ -186,7 +190,7 @@ phases:
           which an .ignore leaves reachable
         outcome: ok
   - id: review_fix
-    name: PR #1219 fix passes (rounds 1 to 5; every finding verified before fixing)
+    name: PR #1219 fix passes (rounds 1 to 6; every finding verified before fixing)
     steps:
       - file: sdd/adrs/0033-ship-convergence-driven-review.md
         section: "Decision (Amended by notes, lines 75 to 115)"
@@ -337,4 +341,30 @@ phases:
           The note's record ID wraps to the next line, so my line-bound match read it as a row without a
           note (27 of 30); reading the ID across the break gives 28 of 30, and a per-file count check now
           flags any note matched without an ID
+        outcome: ok
+      - file: sdd/rfcs/rfc-0018-decision-capture-at-dialog-time.md
+        section: "D1 (event table; Verbatim, not parsed)"
+        read_type: verify
+        extract: >-
+          Round 6: the answered event holds tool_input and tool_response verbatim by D1, and
+          observe_dialogs dialogs() reads its option labels from there; splits() exists because an asked
+          line can sit in another session's log (BK-510). Decided (dialog, this log): drop compaction,
+          keep decision-find, which falls back to the answered event's questions
+        outcome: ok
+      - file: scripts/docs/check_links.py
+        section: "check_repo_links"
+        read_type: verify
+        extract: >-
+          Every relative link in a tracked .md must resolve, so the schema move breaks the two links in
+          kept records (BACKLOG-DONE.md:3686, research-agent-workflow-substrate.md:24). Decided (dialog):
+          correct both targets as a factual correction; the schema moves to
+          sdd/templates/trace-schema.yml
+        outcome: ok
+      - file: sdd/rfcs/rfc-0005-code-deduplication.md
+        section: "header (**Status:** line)"
+        read_type: verify
+        extract: >-
+          RFC-0005 to 0007 use the older header status line, which _rfc_status reads first; Phase 0
+          converts them so D2's table has one place. The RFC's Superseded by cell duplicated the status
+          line's successor with no check comparing them, so the table keeps Tracked as and Amends only
         outcome: ok

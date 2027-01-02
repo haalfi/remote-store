@@ -52,6 +52,8 @@ reads the files ``git ls-files`` lists, so an untracked file in the checkout
   whose body Open Question 2 decides. ``schema_path_code_sites``: lines that
   build the path from parts (``"traces" / "_schema.yml"`` or ``TRACES_DIR /
   "_schema.yml"``), which the literal count cannot see and which break first.
+  ``schema_path_links``: Markdown links to the path in kept records, which
+  the link gate fails once the file moves; the other kept occurrences are prose.
 * ``unclassed_paths``: tracked top-level and ``sdd/`` entries that neither the
   D1 map (``RULES``, ``EXPERIENCE``) nor its outside list (``OUTSIDE``) names.
   ``none`` is the expected line; a path added later shows up here.
@@ -82,9 +84,10 @@ EXTS = {".md", ".yml", ".yaml"}
 # The D1 class map as path prefixes ("x/" a folder, else one file); sdd/*.md is matched in classed().
 RULES = (
     "sdd/specs/", "sdd/adrs/", "sdd/rfcs/", "sdd/observe/", "sdd/formal/", "sdd/backlog/", "sdd/templates/",
-    "sdd/process-budget.json", "CLAUDE.md", "CONTRIBUTING.md", "FEATURES.md", "CHANGELOG.md", ".claude/",
-    ".github/PULL_REQUEST_TEMPLATE.md",
+    "sdd/process-budget.json", "sdd/records.yml", "CLAUDE.md", "CONTRIBUTING.md", "FEATURES.md", "CHANGELOG.md",
+    ".claude/", ".github/PULL_REQUEST_TEMPLATE.md",
 )  # fmt: skip
+# sdd/records.yml (RULES) and .ignore (OUTSIDE) are Phase 0's and classed before they exist.
 EXPERIENCE = ("sdd/traces/", "sdd/decisions/", "sdd/research/", "sdd/audits/", "sdd/BACKLOG-DONE.md",
               "DEVELOPMENT_STORY.md")  # fmt: skip
 OUTSIDE = (
@@ -92,6 +95,7 @@ OUTSIDE = (
     ".github/", ".githooks/", "sdd/backlogid.json", "README.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "LICENSE",
     "CITATION.cff", "pyproject.toml", ".pre-commit-config.yaml", "mkdocs.yml", ".readthedocs.yaml", "codecov.yml",
     "context7.json", ".python-version", ".editorconfig", ".gitattributes", ".gitignore", ".test_durations_pass1",
+    ".ignore",
 )  # fmt: skip
 # Records the process keeps as written: a Phase 0 path change does not edit them.
 KEPT = ("sdd/research/", "sdd/audits/", "sdd/decisions/", "sdd/adrs/", "sdd/BACKLOG-DONE.md", "DEVELOPMENT_STORY.md")
@@ -278,6 +282,15 @@ def links_and_tools() -> None:
     sites = +sites
     listed = ", ".join(f"{p} {n}" for p, n in sorted(sites.items()))
     print(f"schema_path_code_sites: {sum(sites.values())} in {len(sites)} files: {listed}")
+    link = re.compile(r"\]\([^)\s]*traces/_schema\.yml")
+    kept_links = sorted(
+        f"{p}:{n}"
+        for p in refs
+        if under(p, KEPT) and p.endswith(".md")
+        for n, line in enumerate(read(p).splitlines(), 1)
+        if link.search(line)
+    )
+    print(f"schema_path_links: {len(kept_links)} in kept records: {', '.join(kept_links) or 'none'}")
     unclassed = sorted({"/".join(p.split("/")[:2]) for p in tracked_files() if not classed(p)})
     print(f"unclassed_paths: {', '.join(unclassed) or 'none'}")
 
