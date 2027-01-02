@@ -168,7 +168,7 @@ phases:
           which an .ignore leaves reachable
         outcome: ok
   - id: review_fix
-    name: PR #1219 fix pass (five findings, all verified before fixing)
+    name: PR #1219 fix passes (rounds 1 to 3; every finding verified before fixing)
     steps:
       - file: sdd/adrs/0033-ship-convergence-driven-review.md
         section: "Decision (Amended by notes, lines 75 to 115)"
@@ -228,4 +228,29 @@ phases:
         extract: >-
           Housekeeping dialogs skipped and base-branch events held in .pending/ since 2026-10-23
           (PR #1175 merged_at): a known part of the October-to-November drop OQ4 had left unnamed
+        outcome: ok
+      - file: scripts/observe_dialogs.py
+        section: "dialogs() and splits()"
+        read_type: verify
+        extract: >-
+          Round 3: RFC-0018's parsing rules (tool_response.answers, the [User dismissed sentinel, one
+          event logged twice) and replayed asked lines. In the committed logs they skip 0 dismissals and
+          0 duplicates, and tool_input equals tool_response in every answered event; per-question labels
+          move 9 answers. The rest of the 455 was mine: my ", " split read every label containing a
+          comma as free text. Whole-answer match first gives 86 of 1,323; distinct tool_use_ids give
+          740 and 57 dialogs for October and November against 818 and 79 asked lines
+        outcome: ok
+      - file: sdd/rfcs/rfc-0018-decision-capture-at-dialog-time.md
+        section: "Parsing rules; the dismissal sentinel"
+        read_type: verify
+        extract: "The answer is read from tool_response.answers; a reader matches the prefix [User dismissed"
+        outcome: ok
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Ripple-check table preamble (prose, gate paragraph, source comment)"
+        read_type: verify
+        extract: >-
+          Round 3: the rename instruction for trace section: strings is in the visible prose and the
+          gate paragraph too, not only the comment (the disagreement is tagged on the round-2 step).
+          Decided (dialog, this log) that the Detailed row's "never rewritten" governs, so Phase 0
+          amends all three
         outcome: ok

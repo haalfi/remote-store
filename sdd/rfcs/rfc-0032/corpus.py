@@ -40,11 +40,17 @@ reads the files ``git ls-files`` lists, so an untracked file in the checkout
   ``#`` comment: a line outside a comment is a command that would read
   ``.ignore``.
 * ``schema_path_references``: tracked files outside ``sdd/traces/`` naming
-  ``traces/_schema.yml``, and the occurrences, which a Phase 0 move edits.
+  ``traces/_schema.yml``, and the occurrences, split three ways: files a
+  Phase 0 move edits; files kept as written (``KEPT``: research, audits,
+  decision logs, ADRs, the done register, the development story); and RFCs,
+  whose body Open Question 2 decides.
+* ``unclassed_paths``: tracked top-level and ``sdd/`` entries that neither the
+  D1 map (``RULES``, ``EXPERIENCE``) nor its outside list (``OUTSIDE``) names.
+  ``none`` is the expected line; a path added later shows up here.
 
-This RFC's own files (``sdd/rfcs/rfc-0032*``) and the trace of the work that
-wrote it (``SELF_TRACE``) are left out of every count, so the figures describe
-the corpus the RFC is about, not the RFC.
+This RFC's own files (``sdd/rfcs/rfc-0032*``), and the trace and decision log
+of the work that wrote it (``SELF_RECORDS``), are left out of every count, so
+the figures describe the corpus the RFC is about, not the RFC.
 """
 
 from __future__ import annotations
@@ -59,15 +65,44 @@ from functools import cache
 from pathlib import Path
 
 SELF = "sdd/rfcs/rfc-0032"
-SELF_TRACE = "sdd/traces/bk-513-rules-and-experience-rfc.yml"
+SELF_RECORDS = {
+    "sdd/traces/bk-513-rules-and-experience-rfc.yml",
+    "sdd/decisions/0c67f6d6-139f-5ad4-b0a3-36eba576abb8.jsonl",
+}
 EXTS = {".md", ".yml", ".yaml"}
+
+# The D1 class map as path prefixes ("x/" a folder, else one file); sdd/*.md is matched in classed().
+RULES = (
+    "sdd/specs/", "sdd/adrs/", "sdd/rfcs/", "sdd/observe/", "sdd/formal/", "sdd/backlog/", "sdd/templates/",
+    "sdd/process-budget.json", "CLAUDE.md", "CONTRIBUTING.md", "FEATURES.md", "CHANGELOG.md", ".claude/",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+)  # fmt: skip
+EXPERIENCE = ("sdd/traces/", "sdd/decisions/", "sdd/research/", "sdd/audits/", "sdd/BACKLOG-DONE.md",
+              "DEVELOPMENT_STORY.md")  # fmt: skip
+OUTSIDE = (
+    "src/", "tests/", "scripts/", "docs-src/", "examples/", "benchmarks/", "infra/", "packaging/", "assets/",
+    ".github/", ".githooks/", "sdd/backlogid.json", "README.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "LICENSE",
+    "CITATION.cff", "pyproject.toml", ".pre-commit-config.yaml", "mkdocs.yml", ".readthedocs.yaml", "codecov.yml",
+    "context7.json", ".python-version", ".editorconfig", ".gitattributes", ".gitignore", ".test_durations_pass1",
+)  # fmt: skip
+# Records the process keeps as written: a Phase 0 path change does not edit them.
+KEPT = ("sdd/research/", "sdd/audits/", "sdd/decisions/", "sdd/adrs/", "sdd/BACKLOG-DONE.md", "DEVELOPMENT_STORY.md")
 
 
 @cache
 def tracked_files() -> tuple[str, ...]:
     out = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout
     paths = (p for p in out.decode("utf-8").split("\0") if p)
-    return tuple(p for p in paths if not p.startswith(SELF) and p != SELF_TRACE and os.path.isfile(p))
+    return tuple(p for p in paths if not p.startswith(SELF) and p not in SELF_RECORDS and os.path.isfile(p))
+
+
+def under(path: str, prefixes: tuple[str, ...]) -> bool:
+    return any(path.startswith(p) if p.endswith("/") else path == p for p in prefixes)
+
+
+def classed(path: str) -> bool:
+    top_sdd_md = path.startswith("sdd/") and path.count("/") == 1 and path.endswith(".md")
+    return top_sdd_md or under(path, RULES + EXPERIENCE + OUTSIDE)
 
 
 def tracked(pattern: str) -> list[str]:
@@ -200,7 +235,16 @@ def links_and_tools() -> None:
     print(f"rg_in_scripts_and_ci: {len(runs)} files outside comments; in comments only: {sorted(comments - runs)}")
     refs = {p: read(p).count("traces/_schema.yml") for p in tracked_files() if not p.startswith("sdd/traces/")}
     refs = {p: n for p, n in refs.items() if n}
-    print(f"schema_path_references: {len(refs)} files, {sum(refs.values())} occurrences")
+    groups = {"edited": {}, "kept as written": {}, "RFCs (Open Question 2)": {}}
+    for p, n in refs.items():
+        key = (
+            "kept as written" if under(p, KEPT) else "RFCs (Open Question 2)" if p.startswith("sdd/rfcs/") else "edited"
+        )
+        groups[key][p] = n
+    split = "; ".join(f"{k} {len(g)} files, {sum(g.values())}" for k, g in groups.items())
+    print(f"schema_path_references: {len(refs)} files, {sum(refs.values())} occurrences: {split}")
+    unclassed = sorted({"/".join(p.split("/")[:2]) for p in tracked_files() if not classed(p)})
+    print(f"unclassed_paths: {', '.join(unclassed) or 'none'}")
 
 
 if __name__ == "__main__":

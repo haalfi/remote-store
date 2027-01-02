@@ -16,14 +16,20 @@ Run from the repo root: ``hatch run python sdd/rfcs/rfc-0032/experience.py``
   likewise for ``sdd/decisions/``.
 * ``decision_logs``: tracked ``sdd/decisions/*.jsonl`` files and bytes;
   ``decision_events``: lines by ``event``.
-* ``answered_questions``: answers across ``answered`` events;
-  ``free_text_answers``: answers that are not one of the question's offered
-  labels, or a comma-joined list of them (a multi-select). A heuristic: a
-  label that itself contains ", " reads as free text.
+* ``answered_questions``: answers under RFC-0018's parsing rules, as
+  ``scripts/observe_dialogs.py`` ``dialogs()`` reads them: from the answered
+  event's ``tool_response.answers``, a ``[User dismissed`` sentinel skipped, one
+  answer per ``(tool_use_id, question)`` so an event logged twice counts once.
+  ``free_text_answers``: those that are neither one of that question's own
+  offered labels nor a multi-select of them (a list, or a ", "-joined string,
+  every part a label). The line also prints the dismissals and duplicates
+  skipped, so a rule that changes nothing shows as zero.
 * ``question_bytes``: JSON bytes of every question object an event carries
   (``tool_input`` and ``tool_response``), against the bytes of the distinct
   objects among them.
-* ``dialogs_by_month``: ``asked`` events by the month of their ``ts``.
+* ``dialogs_by_month``: distinct ``tool_use_id`` of ``asked`` events by the
+  month of the first, so a replayed ``asked`` line (``observe_dialogs``
+  ``splits()``) counts once; the ``asked`` lines are printed beside it.
 
 The trace and decision log of the work that wrote RFC-0032 (``SELF``) are left
 out of every count, so the figures describe the corpus the RFC is about and do
@@ -84,21 +90,38 @@ def traces() -> None:
     print(f"trace_steps_reading_decisions: {reads['decisions']}")
 
 
+DISMISSED = "[User dismissed"  # RFC-0018's dismissal sentinel, as observe_dialogs._DISMISSED
+
+
+def is_free_text(answer: object, labels: set[str]) -> bool:
+    """Neither a label nor a multi-select of labels; a whole-answer match comes first, so a label with ", " holds."""
+    if isinstance(answer, str) and answer in labels:
+        return False
+    parts = answer if isinstance(answer, list) else str(answer).split(", ")
+    return not all(str(part).strip() in labels for part in parts)
+
+
 def decisions() -> None:
     files = listed("sdd/decisions/*.jsonl")
     events: Counter[str] = Counter()
-    months: Counter[str] = Counter()
-    answered = free_text = all_bytes = unique_bytes = 0
+    asked_lines: Counter[str] = Counter()
+    asked_first: dict[str, str] = {}
+    answers: dict[tuple[str, str], bool] = {}
+    dismissed = duplicates = all_bytes = unique_bytes = 0
     seen: set[str] = set()
     for path in files:
-        for line in Path(path).read_text(encoding="utf-8").splitlines():
-            if not line.strip():
+        # Split on b"\n" alone, as observe_dialogs._events: U+2028 and kin stay raw inside strings.
+        for raw in Path(path).read_bytes().split(b"\n"):
+            if not raw.strip():
                 continue
-            event = json.loads(line)
+            event = json.loads(raw.decode("utf-8"))
             kind = event.get("event", "?")
             events[kind] += 1
+            tool_use_id = str(event.get("tool_use_id") or f"{path}:{event.get('ts')}")
             if kind == "asked":
-                months[str(event.get("ts", "?"))[:7]] += 1
+                month = str(event.get("ts", "?"))[:7]
+                asked_lines[month] += 1
+                asked_first.setdefault(tool_use_id, month)
             tool_input = event.get("tool_input") or {}
             questions = list(tool_input.get("questions") or [])
             questions += list((event.get("tool_response") or {}).get("questions") or [])
@@ -109,18 +132,28 @@ def decisions() -> None:
                     seen.add(blob)
                     unique_bytes += len(blob)
             if kind == "answered":
-                labels = {opt.get("label") for q in tool_input.get("questions") or [] for opt in q.get("options") or []}
-                for answer in (tool_input.get("answers") or {}).values():
-                    answered += 1
-                    if not all(part.strip() in labels for part in str(answer).split(", ")):
-                        free_text += 1
+                labels = {
+                    q.get("question"): {opt.get("label") for opt in q.get("options") or []}
+                    for q in tool_input.get("questions") or []
+                }
+                response = event.get("tool_response")
+                given = response.get("answers") if isinstance(response, dict) else None
+                for question, answer in (given if isinstance(given, dict) else {}).items():
+                    if str(answer).startswith(DISMISSED):
+                        dismissed += 1
+                    elif (tool_use_id, question) in answers:
+                        duplicates += 1
+                    else:
+                        answers[(tool_use_id, question)] = is_free_text(answer, labels.get(question, set()))
     total_bytes = sum(os.path.getsize(p) for p in files)
+    months = Counter(asked_first.values())
     print(f"decision_logs: {len(files)} files, {total_bytes} bytes")
     print("decision_events: " + ", ".join(f"{k} {v}" for k, v in events.most_common()))
-    print(f"answered_questions: {answered}")
-    print(f"free_text_answers: {free_text}")
+    print(f"answered_questions: {len(answers)} (skipped: {dismissed} dismissed, {duplicates} duplicates)")
+    print(f"free_text_answers: {sum(answers.values())}")
     print(f"question_bytes: {all_bytes} carried, {unique_bytes} distinct")
     print("dialogs_by_month: " + ", ".join(f"{k} {v}" for k, v in sorted(months.items())))
+    print("asked_lines_by_month: " + ", ".join(f"{k} {v}" for k, v in sorted(asked_lines.items())))
 
 
 if __name__ == "__main__":
