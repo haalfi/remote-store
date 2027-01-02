@@ -1,0 +1,89 @@
+id: BUG-349
+title: "mypy 2.5.0 turns every typecheck job red on four cached listing returns in `ext.cache`"
+trigger: >-
+  PR #1224 (a drift-baseline refresh that touches no src/ file) failed
+  typecheck (3.13) in run 53293852904 with 4 no-any-return errors in
+  src/remote_store/ext/cache.py; the 3.11 leg was cancelled while mypy ran.
+  Master's last CI run (49633955843, 2026-12-15) was green on the same source.
+source_items:
+  - BUG-349
+audience:
+  - contributor.tooling
+  - library.maintainer
+orient:
+  - items: [ID-250]
+    verdict: unrelated
+    evidence: >-
+      ID-250's dossier is about a dependency an extra pins changing in a way
+      only a type checker sees (BUG-258's Dagster narrowing), and proposes
+      running mypy in the drift smoke. Here the checker itself moved: mypy is
+      a [dev] tool, in no extra and no drift lock, so that smoke would have
+      resolved the same mypy and the item's fix does not reach this failure.
+decisions:
+  - sdd/decisions/d925c6ba-2bd5-4ec4-8554-0217356d60ba.jsonl
+expected_ripples:
+  - sdd/BACKLOG-DONE.md
+  - sdd/backlogid.json
+discovery_followups: []
+surprising_ripples: []
+co_shipped_items: []
+phases:
+  - id: diagnose
+    name: Diagnose
+    steps:
+      - file: "GitHub Actions: job log 165044166174 (typecheck (3.13), run 53293852904)"
+        section: "Run mypy src/ examples/"
+        read_type: verify
+        extract: "4 no-any-return errors at ext/cache.py:434, 455, 469, 479, the `return iter(cached)` lines of iter_children, list_files, list_folders and glob; the install step resolved mypy 2.5.0"
+        outcome: ok
+      - file: "GitHub Actions: job log 153187899984 (typecheck (3.13), run 49633955843)"
+        section: "uv pip install; Run mypy src/ examples/"
+        read_type: verify
+        extract: "Master's last green typecheck: mypy 2.4.1, 'Success: no issues found in 120 source files'. Other packages differ between the two runs too (pyarrow 26.0.1 vs 27.0.0), so the logs alone do not isolate mypy"
+        outcome: ok
+      - file: pyproject.toml
+        section: "[project.optional-dependencies] dev; [tool.hatch.envs.default.scripts] typecheck"
+        read_type: reference
+        extract: "mypy is listed in dev with no bound; typecheck is `mypy src/ examples/`, so tests/ and scripts/ are outside what this failure can reach"
+        outcome: ok
+      - file: "Fresh hatch env on unmodified master: hatch run typecheck"
+        section: "mypy 2.5.0, then mypy 2.4.1 swapped in with uv pip install, nothing else changed"
+        read_type: gate
+        extract: "2.5.0: the same 4 errors as CI. 2.4.1 in the same env on the same source: Success. So mypy alone decides it"
+        outcome: ok
+      - file: "Scratch file: `return iter(x)` for `x: Any` in a function returning Iterator[int], mypy --strict"
+        section: "mypy 2.5.0 vs 2.4.1, each via uvx"
+        read_type: verify
+        extract: "Both reveal `iter(x)` as Any; only 2.5.0 reports no-any-return on the return, with or without the `is not _MISSING` narrowing. My first guess, that 2.5.0 infers iter(Any) differently, was wrong: inference is the same and the check changed"
+        outcome: ok
+      - file: sdd/rfcs/rfc-0031-033-frozen.md
+        section: "F1; What changes in RFC-0024 and RFC-0025"
+        read_type: gate
+        extract: "Checked before filing, because BACKLOG-DONE's BK-512 entry says 0.33 code is frozen and this edits src/. F1 bars new items against 0.33's behaviour from anything but a user report; this item changes no behaviour and repairs a CI gate, which the D2/D9 row leaves unchanged. Filed as a tooling BUG on that reading, which is mine, with BUG-348 as the precedent filed after the RFC"
+        outcome: unclear
+  - id: implement
+    name: Implement
+    steps:
+      - file: src/remote_store/ext/cache.py
+        section: "CachedStore.iter_children, list_files, list_folders, glob"
+        read_type: gate
+        extract: "Each cache hit binds the cached value to a local annotated with the tuple type the miss path stores (`tuple(self._inner.<op>(...))`), then returns iter() of it. An annotation, not the cast() the scalar siblings use: FolderEntry is imported under TYPE_CHECKING only, so an unquoted cast would raise NameError at runtime, and the annotation is never evaluated under `from __future__ import annotations`"
+        outcome: ok
+      - file: "hatch run typecheck"
+        section: "after the fix, mypy 2.4.1 and mypy 2.5.0"
+        read_type: gate
+        extract: "Success: no issues found in 120 source files, on both"
+        outcome: ok
+      - file: tests/ext/test_cache.py
+        section: "(full)"
+        read_type: verify
+        extract: "109 passed: the hit paths still return the cached listings. No test added: the failing check is the typecheck gate itself, seen red before the fix and green after"
+        outcome: ok
+  - id: ripple
+    name: Ripple check
+    steps:
+      - file: sdd/CLAUDE-REFERENCE.md
+        section: "Ripple-check table / Bug fix"
+        read_type: verify
+        extract: "BACKLOG-DONE entry, failing gate before fix; CHANGELOG skipped: no user. audience (_schema.yml derived rule, BUG-294 precedent); no spec invariant involved"
+        outcome: ok
