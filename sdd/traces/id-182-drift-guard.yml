@@ -404,25 +404,51 @@ review_rounds: 6
 #      Found by reading the register's dates against today rather than the
 #      body. Consequence: this refresh cannot close the issue, because the next
 #      scheduled run reports all six as new. The maintainer chose to leave the
-#      rows expired rather than extend them.
+#      rows expired rather than extend them. The PR #1224 review found the
+#      runbook still unchanged, the pattern #36 records; the skill's step 2 now
+#      says the body is as of the run date and sends the reader to the
+#      register's own `Review by`, whichever register the row sits in.
 #  39. Two of those rows' rationales no longer match what the run prints. The
 #      `[azure]` row quotes `cannot import name 'Mapping' from 'collections'`;
 #      the body's `[azure]` excerpt ends in `AttributeError: module 'asyncio'
 #      has no attribute 'coroutine'`, raised from `async_timeout`. The `[s3]`
 #      row says 16 errors; the body's pytest summary line reads `12 errors`.
 #      Neither row was edited here: re-reading them is what the expiry asks
-#      for, and it belongs to the owning items.
+#      for, and it belongs to the owning items. The run's text is recorded in
+#      the BUG-288 and BUG-289 dossiers, which is where whoever works them
+#      reads first (PR #1224 review: the first version of this entry said
+#      "belongs to the owning items" and told neither).
 #  40. `[graph]` was refreshed on evidence its own smoke does not supply, as in
-#      #32 (BUG-250 is still open). Probed by diffing `sys.modules` around the
-#      import of the smoke target, in the local env rather than on the run's
-#      pins: of the eleven drifted packages it loads httpx and idna and none of
-#      anyio, certifi, charset-normalizer, cryptography, msal, platformdirs,
-#      pycparser, pyjwt, urllib3. Cross-extra smokes on identical pins cover
-#      cryptography and pycparser (`[sftp]`), certifi, charset-normalizer and
-#      urllib3 (`[requests]`) and platformdirs (`[dagster]`). msal 1.40.0,
-#      pyjwt 2.15.1 and anyio 4.16.0 were accepted with no smoke shown to load
-#      them; the maintainer signed that off knowing of msal and pyjwt, and
-#      anyio was found by the probe afterwards.
+#      #32 (BUG-250 is still open), and the first account of that evidence was
+#      wrong in both directions. Measured after the PR #1224 review in scratch
+#      venvs installed from the committed locks with `uv pip install --no-deps
+#      -r <lock>` (CPython 3.13.13 on Windows: the run's pins, not its
+#      platform), reading `sys.modules` after each step:
+#        - the `[graph]` smoke target's import loads httpx and idna, and none
+#          of the other nine drifted packages;
+#        - `httpx.Client()` on the `[httpx]` lock loads anyio and certifi
+#          (`tests/backends/http/test_config.py` builds that client through
+#          `ReadOnlyHttpBackend(http_client="httpx")`);
+#        - `import requests` on the `[requests]` lock loads certifi,
+#          charset-normalizer and urllib3;
+#        - `import paramiko` on the `[sftp]` lock loads cryptography and does
+#          not load pycparser;
+#        - `import dagster` on the `[dagster]` lock does not load platformdirs.
+#      So seven of the eleven have a load on an identical pin, and msal 1.40.0,
+#      pyjwt 2.15.1, pycparser 3.12 and platformdirs 4.16.0 have none. These
+#      are imports, not the smoke runs: a test may load what an import does
+#      not, and a load is not exercise (the sync client never runs anyio's
+#      async paths). The first version of this entry credited pycparser to
+#      `[sftp]` and platformdirs to `[dagster]` by reasoning, and listed anyio
+#      as unevidenced because the probe imported only the `[graph]` target.
+#      The review caught the second, the re-measurement the first. The
+#      maintainer kept `[graph]` in the refresh on the corrected set.
+#  41. Accepting a pyarrow major is a CI matrix event, and nothing said so.
+#      `pyarrow-major-check` in ci.yml pinned 24 and 25 only, and its
+#      `tests/backends/s3/test_pyarrow.py` is in no `SMOKE_TARGETS` entry, so
+#      the lock would have published pyarrow 27.0.0 as tested with those tests
+#      never run on it. Found by the PR #1224 review. Legs for 26 and 27 were
+#      added in the same PR, so its own CI run is the first evidence for them.
 
 discovery_followups:
   - BUG-232  # [s3-pyarrow] / [bench] float past the pyarrow<25 ceiling
@@ -440,6 +466,9 @@ surprising_ripples:
   - tests/scripts/test_drift_smoke_map.py
   - tests/ext/test_dagster.py  # operational firing #26: pyarrow-hardimport smoke gap
   - .claude/skills/drift/SKILL.md  # PR #998 review: the runbook prescribed the single-leg re-run BUG-282 diagnoses
+  - .github/workflows/ci.yml  # PR #1224 review: pyarrow-major-check had no leg for the major the refresh accepted
+  - sdd/backlog/bug-288-aiohttp-floor-cannot-import.md  # PR #1224 review: the run's failure text differs from the dossier's
+  - sdd/backlog/bug-289-floor-warnings-fail-suite.md  # PR #1224 review: the run's error count differs from the dossier's
 
 decisions:
   - sdd/decisions/d925c6ba-2bd5-4ec4-8554-0217356d60ba.jsonl  # operational firing 2027-01-02: refresh set, expired floor rows

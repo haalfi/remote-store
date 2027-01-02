@@ -55,3 +55,17 @@ not re-run. Found by the ADR-0040 § 5 conversion.
 **RFC-0017 D3 placement (BK-394, 2026-10-15).** RFC-0017 § Impact assigned this item's re-homing to BK-394, at D3 step 1. Placement: the s3fs floor retires with the s3fs lane at step 2; the paramiko floor stays here and is re-checked at step 6.
 
 *Frozen 2026-10-25: [RFC-0025](../rfcs/rfc-0025-freeze-kernel-line.md) froze RFC-0017's D3 steps on `frozen/kernel-driver`, so the placement above no longer applies: no lane retires at a step, so both floors stay here.*
+
+## Floor-lane run, 2026-12-28
+
+The scheduled drift-guard run 52349143107 reported different `[s3]` figures
+from those above. Its pytest summary line in the rolling issue, for
+`s3fs==2024.2.0` on CPython 3.11.18, reads `328 passed, 35 skipped, 4196
+deselected, 12 errors in 53.25s`: 12 errors and no failure, against 1 failed
+and 16 errors here. Each error line the excerpt shows is the same
+`ExceptionGroup: multiple unraisable exception warnings`. Why the counts moved
+was not investigated. The `[sftp]` leg failed on the same `TripleDES` warning
+as above, at `paramiko==3.1.0`, still announcing removal in 48.0.0. Both rows in
+`infra/drift-locks/KNOWN-FINDINGS.md` passed their `Review by` of 2026-12-31,
+and the `[s3]` row still says 16 errors. Recorded by the ID-182 refresh that
+acted on this run.
