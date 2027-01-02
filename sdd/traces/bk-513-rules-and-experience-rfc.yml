@@ -424,3 +424,94 @@ phases:
           regex, 19 kept in all); D4's area CLAUDE.md files needed D1's class, now every CLAUDE.md is a rule.
           The maintainer stopped the loop after this round
         outcome: ok
+review:
+  # Derived by `hatch run ship-report 1219 --trace-block-only` at head e769646.
+  # Do not hand-edit, except a newly required field per sdd/traces/_schema.yml
+  # section review: RFC-0015 D4 makes this script the only producer.
+  derivation: "hatch run ship-report 1219 --trace-block-only"
+  pr: 1219
+  review_rounds: 11
+  submissions: 9
+  findings: 44
+  by_round:
+    - round: 1
+      findings: 5
+      origin: {original: 5}
+      triage: {must-fix: 5}
+      duration_hours: 0.28
+    - round: 2
+      findings: 6
+      origin: {loop-introduced: 4, original: 2}
+      triage: {must-fix: 6}
+      duration_hours: 0.99
+    - round: 3
+      findings: 6
+      origin: {loop-introduced: 5, original: 1}
+      triage: {must-fix: 6}
+      duration_hours: 11.12
+    - round: 4
+      findings: 9
+      origin: {loop-introduced: 6, original: 3}
+      triage: {must-fix: 9}
+      duration_hours: 397.94
+    - round: 5
+      findings: 3
+      origin: {loop-introduced: 2, original: 1}
+      triage: {must-fix: 3}
+      duration_hours: 0.25
+    - round: 6
+      findings: 5
+      origin: {loop-introduced: 4, original: 1}
+      triage: {must-fix: 5}
+      duration_hours: 3.77
+    - round: 7
+      findings: 3
+      origin: {loop-introduced: 3}
+      triage: {must-fix: 3}
+      duration_hours: 1.15
+    - round: 8
+      findings: 3
+      origin: {loop-introduced: 2, original: 1}
+      triage: {must-fix: 3}
+      duration_hours: 1.6
+    - round: 9
+      findings: 4
+      origin: {loop-introduced: 4}
+      triage: {must-fix: 4}
+      duration_hours: 0.17
+  by_file:
+    - path: "sdd/rfcs/rfc-0032-rules-and-experience.md"
+      findings: 38
+    - path: "sdd/rfcs/rfc-0032/experience.py"
+      findings: 3
+    - path: "sdd/rfcs/rfc-0032/corpus.py"
+      findings: 2
+    - path: "sdd/traces/bk-513-rules-and-experience-rfc.yml"
+      findings: 1
+  untouched_files:
+    - "sdd/BACKLOG.md"
+    - "sdd/decisions/0c67f6d6-139f-5ad4-b0a3-36eba576abb8.jsonl"
+  review_driven_commits:
+    - sha: "1f9d209"
+      subject: "BK-513: address PR #1219 review"
+    - sha: "729916f"
+      subject: "BK-513: address PR #1219 review, round 2"
+    - sha: "4ce8d1f"
+      subject: "BK-513: address PR #1219 review, round 3"
+    - sha: "e96b0c8"
+      subject: "BK-513: address PR #1219 review, round 4"
+    - sha: "19d5179"
+      subject: "BK-513: address PR #1219 review, round 5"
+    - sha: "416e3d2"
+      subject: "BK-513: address PR #1219 review, round 6"
+    - sha: "c7d79e7"
+      subject: "Merge remote-tracking branch 'origin/master' into claude/awesome-mayer-thcbz0"
+    - sha: "52e613d"
+      subject: "BK-513: record the figures-after-merge decision"
+    - sha: "531cf65"
+      subject: "BK-513: address PR #1219 review, round 7"
+    - sha: "abd661a"
+      subject: "BK-513: address PR #1219 review, round 8"
+    - sha: "e769646"
+      subject: "BK-513: address PR #1219 review, round 9"
+  ci: {verdict: PENDING, failed: 0, pending: 2}
